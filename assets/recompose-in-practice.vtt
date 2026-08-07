@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.200
+Most personal dashboards collect more information.
+
+00:00:04.200 --> 00:00:10.600
+Recompose does something narrower: it shapes the sources you already trust for the decision in front of you.
+
+00:00:10.600 --> 00:00:18.100
+This fictional morning horizon starts with exceptions, then the next commitment, current conditions, and a bounded forecast.
+
+00:00:18.100 --> 00:00:24.500
+Each card carries its authority, freshness, and limits. Open a source and you can see exactly what evidence the view was allowed to use.
+
+00:00:24.500 --> 00:00:32.200
+Now watch what happens when weather expires. Recompose does not quietly show stale values.
+
+00:00:32.200 --> 00:00:39.100
+That domain fails closed, the calendar stays usable, and the reason is visible.
+
+00:00:39.100 --> 00:00:44.500
+When fresh evidence returns, the surface recomposes.
+
+00:00:44.500 --> 00:00:48.500
+The source systems stay independent; the temporary view changes with the moment. That is Recompose: less dashboard, more useful horizon.

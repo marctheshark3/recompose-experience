@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0d0f">
+  <meta name="description" content="Recompose is a locally run composition layer that turns source-owned information into bounded, decision-ready surfaces.">
+  <meta property="og:title" content="Recompose — information shaped for the moment">
+  <meta property="og:description" content="A locally run composition layer for source-owned information.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://marctheshark3.github.io/recompose-experience/">
+  <meta property="og:image" content="https://marctheshark3.github.io/recompose-experience/assets/og.png">
+  <title>Recompose — information shaped for the moment</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Recompose home">
+      <img src="assets/mark.svg" width="32" height="32" alt="">
+      <span>Recompose</span>
+      <small>concept preview</small>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="#concept">Concept</a>
+      <a href="#practice">In practice</a>
+      <a href="#trust">Trust</a>
+      <a class="nav-cta" href="demo/">Try the demo</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">Runs locally · bounded by design</p>
+        <h1>Your information is not missing. <em>It is scattered.</em></h1>
+        <p class="lede">Recompose runs on a device you control. It reads bounded fields from sources you already trust—calendar, weather, notes, household systems—and shapes them around one decision horizon.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="demo/">Use the interactive demo</a>
+          <a class="button quiet" href="#film">Watch the 49-second walkthrough</a>
+        </div>
+        <p class="availability">Early implementation prototype. This public experience is a sanitized static recreation with fictional data.</p>
+      </div>
+      <div class="hero-demo">
+        <div class="browser-bar" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <div>recompose.local / today</div>
+        </div>
+        <iframe src="demo/?embed=1" title="Interactive Recompose Today demo" loading="eager"></iframe>
+        <a class="frame-link" href="demo/">Open full demo <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="thesis" id="concept">
+      <div class="section-index">01 / The idea</div>
+      <div class="thesis-copy">
+        <h2>Stop building another inbox.<br>Compose a point of view.</h2>
+        <p>Most personal software stores information by source. Your day does not arrive by source. It arrives as a question: <strong>What needs attention now?</strong></p>
+        <p>Recompose leaves authority where it belongs, reads only bounded evidence, and refreshes a persistent route for the task at hand. The presentation can change; the source records remain authoritative.</p>
+      </div>
+    </section>
+
+    <section class="flow" aria-labelledby="flow-title">
+      <div class="flow-heading">
+        <div>
+          <p class="eyebrow">How it becomes yours</p>
+          <h2 id="flow-title">Name the horizon. Bind only what it needs.</h2>
+        </div>
+        <p class="flow-explainer">The public demo starts at step four with a prebuilt Today horizon. In practice, you define the question and time boundary first; Recompose then binds read-only adapters and keeps their limits visible.</p>
+      </div>
+      <ol class="flow-line">
+        <li>
+          <span class="flow-number">1</span>
+          <div><strong>Choose a horizon</strong><small>What decision · for whom · until when</small></div>
+        </li>
+        <li>
+          <span class="flow-number">2</span>
+          <div><strong>Bind existing sources</strong><small>Read-only adapters · selected fields · no omnibus copy</small></div>
+        </li>
+        <li>
+          <span class="flow-number">3</span>
+          <div><strong>Compose within contracts</strong><small>Freshness · provenance · explicit failure rules</small></div>
+        </li>
+        <li>
+          <span class="flow-number">4</span>
+          <div><strong>Use, inspect, expire</strong><small>The route persists; its evidence refreshes or fails closed</small></div>
+        </li>
+      </ol>
+      <p class="flow-rule"><span>Authority</span> remains upstream. <span>Raw records</span> are not copied into a central Recompose store.</p>
+    </section>
+
+    <section class="practice" id="practice">
+      <div class="section-index">02 / In practice</div>
+      <div class="practice-header">
+        <h2>A surface that changes with the moment.</h2>
+        <p>Not a feed to maintain. A bounded route whose contents recompose as the clock, evidence, and decision change.</p>
+      </div>
+      <div class="day-track" role="list" aria-label="Example day using Recompose">
+        <article role="listitem">
+          <time datetime="06:45">06:45</time>
+          <div><h3>Orient</h3><p>See the first commitment, active exceptions, and the weather window before opening three separate apps.</p></div>
+        </article>
+        <article role="listitem">
+          <time datetime="12:10">12:10</time>
+          <div><h3>Reassess</h3><p>The forecast has shifted. Recompose marks the source freshness and changes the recommendation without rewriting the source.</p></div>
+        </article>
+        <article role="listitem">
+          <time datetime="19:30">19:30</time>
+          <div><h3>Look ahead</h3><p>Tomorrow's constraints replace today's noise. The interface recomposes; the underlying systems remain independent.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="film" id="film">
+      <div class="film-copy">
+        <div class="section-index">03 / Walkthrough</div>
+        <h2>See the experience,<br>not a slide deck about it.</h2>
+        <p>A fictional household, a real interaction model: orient, inspect provenance, and watch the surface fail closed when a source becomes unsafe.</p>
+      </div>
+      <div class="film-player">
+        <video controls playsinline preload="metadata" poster="assets/demo-poster.jpg">
+          <source src="assets/recompose-in-practice.mp4" type="video/mp4">
+          <track kind="captions" src="assets/recompose-in-practice.vtt" srclang="en" label="English" default>
+          Your browser does not support embedded video. <a href="assets/recompose-in-practice.mp4">Download the walkthrough</a>.
+        </video>
+        <div class="film-meta"><span>00:49</span><span>Sanitized public fixture</span><a href="assets/recompose-in-practice.mp4">Download MP4</a></div>
+      </div>
+    </section>
+
+    <section class="trust" id="trust">
+      <div class="section-index">04 / Trust model</div>
+      <div class="trust-statement">
+        <p class="eyebrow">A useful interface can still be honest.</p>
+        <h2>If the evidence is unsafe, the answer is unavailable.</h2>
+      </div>
+      <div class="trust-ledger">
+        <article><span>01</span><h3>Read-only first</h3><p>Recompose consumes existing sources without silently becoming the source of truth.</p></article>
+        <article><span>02</span><h3>Bounded evidence</h3><p>Every adapter has explicit horizons, limits, provenance, and freshness rules.</p></article>
+        <article><span>03</span><h3>Independent failure</h3><p>One stale domain degrades visibly instead of contaminating the entire surface.</p></article>
+        <article><span>04</span><h3>Earned adoption</h3><p>New horizons run beside existing tools until their usefulness and failure behavior are proven.</p></article>
+      </div>
+    </section>
+
+    <section class="definition">
+      <div>
+        <p class="eyebrow">Recompose is</p>
+        <ul>
+          <li>A composition runtime on a device you control</li>
+          <li>A contract between sources and surfaces</li>
+          <li>A way to build five-second orientation views</li>
+        </ul>
+        <p class="definition-note">Cloud services may remain upstream sources. Adapters request only contract-bounded fields; the composition and its state stay local unless you deliberately publish a surface.</p>
+      </div>
+      <div>
+        <p class="eyebrow">Recompose is not</p>
+        <ul>
+          <li>Another universal database</li>
+          <li>An AI agent with unrestricted access</li>
+          <li>A replacement-everything migration</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="closing">
+      <p class="eyebrow">The practical question</p>
+      <h2>What should your information become <em>right now?</em></h2>
+      <div class="hero-actions">
+        <a class="button primary" href="demo/">Try the fictional demo</a>
+        <a class="button quiet" href="https://github.com/marctheshark3/recompose-experience">View the site source on GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#top"><img src="assets/mark.svg" width="28" height="28" alt=""><span>Recompose</span></a>
+    <p>Concept preview · fictional public data · built in the open</p>
+    <a href="https://github.com/marctheshark3/recompose-experience">GitHub</a>
+  </footer>
+</body>
+</html>

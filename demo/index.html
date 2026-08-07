@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f16">
+  <meta name="description" content="A fictional interactive Recompose Today demo.">
+  <title>Today — Recompose demo</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#demo-main">Skip to daily horizon</a>
+  <header class="demo-header">
+    <a class="demo-brand" href="../" aria-label="Back to Recompose concept site"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Recompose</span></a>
+    <nav aria-label="Demo sections"><a class="active" href="#demo-main">Today</a><a href="#trust-details">Trust</a><a href="../">Concept</a></nav>
+    <span class="fixture-label">Fictional public fixture</span>
+  </header>
+
+  <div class="scenario-bar" role="group" aria-label="Demo data scenario">
+    <span>Scenario</span>
+    <button type="button" class="active" data-scenario="normal" aria-pressed="true">Normal morning</button>
+    <button type="button" data-scenario="shifted" aria-pressed="false">Rain moved later</button>
+    <button type="button" data-scenario="expired" aria-pressed="false">Expired source</button>
+  </div>
+
+  <main id="demo-main" tabindex="-1">
+    <section class="today-hero">
+      <div>
+        <p class="eyebrow">Today · household horizon</p>
+        <h1>Friday, August 7</h1>
+        <p class="muted">A prebuilt Today horizon bounded to calendar and weather.</p>
+      </div>
+      <div class="horizon-status" id="horizon-status"><span></span><b>2 domains decision-ready</b></div>
+    </section>
+
+    <div class="source-row" role="group" aria-label="Current source status">
+      <span class="source-chip"><strong>Calendar</strong> authoritative</span>
+      <span class="source-chip" id="weather-chip"><strong>Weather</strong> fresh 12m ago</span>
+    </div>
+
+    <section class="attention-strip" aria-labelledby="attention-heading">
+      <h2 id="attention-heading">Needs attention</h2>
+      <div class="attention-items" id="attention-items" aria-live="polite">
+        <article><strong>Rain after 2 PM</strong><p>Move the park window earlier or bring the afternoon inside.</p></article>
+      </div>
+    </section>
+
+    <section class="today-glance">
+      <article class="focus-card calendar-card">
+        <header class="card-head"><h2>Your horizon</h2><span class="trust-label">Authoritative</span></header>
+        <section class="next-event">
+          <p class="event-kicker">Next commitment</p>
+          <h3>Project planning</h3>
+          <p><time datetime="2026-08-07T09:30:00-04:00">9:30–10:00 AM</time><span>Studio</span></p>
+        </section>
+        <div class="timeline" role="list" aria-label="Later commitments">
+          <div role="listitem"><time datetime="2026-08-07T11:45:00-04:00">11:45 AM</time><strong>Grocery pickup</strong><span>Market</span></div>
+          <div role="listitem"><time datetime="2026-08-07T17:30:00-04:00">5:30 PM</time><strong>Dinner with friends</strong><span>Downtown</span></div>
+        </div>
+        <footer class="card-footer"><button type="button" data-inspect="calendar">Inspect calendar source</button></footer>
+      </article>
+
+      <article class="focus-card weather-card" id="weather-card">
+        <header class="card-head"><h2>Home weather</h2><span class="trust-label derived" id="weather-trust">Derived · fresh</span></header>
+        <div id="weather-safe">
+          <div class="weather-now">
+            <div><strong>82°</strong><span>Partly cloudy</span></div>
+            <p><b>H 89° · L 75°</b>Example City</p>
+          </div>
+          <dl class="weather-metrics">
+            <div><dt>Feels like</dt><dd>85°</dd></div>
+            <div><dt>Rain</dt><dd>62%</dd></div>
+            <div><dt>UV index</dt><dd>7.1</dd></div>
+          </dl>
+          <div class="guidance" id="weather-guidance"><p><strong>Best outdoor window:</strong> 8–10:30 AM</p><p>Storm chance rises after lunch.</p></div>
+        </div>
+        <div class="unsafe-message" id="weather-unsafe" hidden>
+          <span aria-hidden="true">!</span>
+          <h3>Weather unavailable for decisions</h3>
+          <p>The source has expired beyond its freshness boundary. Last-known values are withheld instead of presented as current.</p>
+        </div>
+        <footer class="card-footer"><button type="button" data-inspect="weather">Inspect weather source</button></footer>
+      </article>
+    </section>
+
+    <section class="forecast-section" id="forecast-section">
+      <header><div><p class="eyebrow">Weather trajectory</p><h2>Forecast</h2></div><p id="forecast-summary">Six bounded forecast points from the current consensus feed.</p></header>
+      <ol class="forecast-grid" aria-label="Hourly forecast" tabindex="0" id="forecast-grid">
+        <li><time datetime="2026-08-07T09:00:00-04:00">9 AM</time><strong>82°</strong><span>Partly cloudy</span><small>12% rain</small></li>
+        <li><time datetime="2026-08-07T10:00:00-04:00">10 AM</time><strong>84°</strong><span>Bright</span><small>16% rain</small></li>
+        <li><time datetime="2026-08-07T11:00:00-04:00">11 AM</time><strong>86°</strong><span>Clouds building</span><small>24% rain</small></li>
+        <li><time datetime="2026-08-07T12:00:00-04:00">12 PM</time><strong>87°</strong><span>Humid</span><small>38% rain</small></li>
+        <li><time datetime="2026-08-07T13:00:00-04:00">1 PM</time><strong>88°</strong><span>Showers</span><small>53% rain</small></li>
+        <li><time datetime="2026-08-07T14:00:00-04:00">2 PM</time><strong>85°</strong><span>Storms</span><small>68% rain</small></li>
+      </ol>
+      <div class="forecast-unavailable" id="forecast-unavailable" hidden><strong>No decision-safe forecast points</strong><p>Fresh source evidence is required before this surface will show an hourly trajectory.</p></div>
+    </section>
+
+    <details class="trust-panel" id="trust-details">
+      <summary><strong>Source and trust details</strong><span>Why can I act on this?</span></summary>
+      <div class="trust-grid">
+        <article><h3>Calendar</h3><p><b>Quality</b> authoritative</p><p><b>Boundary</b> next 72 hours</p><p><b>Source</b> <a href="sample/calendar.json">sample/calendar.json</a></p></article>
+        <article id="weather-ledger"><h3>Weather</h3><p><b>Quality</b> derived consensus</p><p><b>Freshness</b> 12 minutes</p><p><b>Boundary</b> expires after 6 hours</p></article>
+        <article><h3>Presentation</h3><p><b>Policy</b> independent domains</p><p><b>Failure</b> fail closed</p><p><b>Fixture</b> fictional public data</p></article>
+      </div>
+    </details>
+  </main>
+
+  <dialog id="source-dialog" aria-labelledby="dialog-title">
+    <form method="dialog">
+      <button class="dialog-close" aria-label="Close source details">×</button>
+      <p class="eyebrow">Bounded source</p>
+      <h2 id="dialog-title">Calendar</h2>
+      <div id="dialog-body"></div>
+      <button class="dialog-done">Done</button>
+    </form>
+  </dialog>
+</body>
+</html>

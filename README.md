@@ -1,0 +1,46 @@
+# Recompose Experience
+
+Public concept site and fictional interactive demo for **Recompose**: a composition runtime on a device you control that turns source-owned information into bounded, decision-ready surfaces.
+
+## What “local” means
+
+The implementation prototype runs its composition process and state locally. Calendar, weather, and other services may remain upstream, but adapters request only contract-bounded fields; raw records are not copied into a central Recompose datastore. Publishing a surface is a separate, deliberate action.
+
+This repository is the public **experience/UI prototype**, not the private source-connected runtime.
+
+## Public boundaries
+
+- Every value in the demo and sample JSON files is fictional.
+- This repository contains no private corpus, generated household artifact, private network address, credential, or production endpoint.
+- The demo is static, calls no API, and collects no data.
+- Recompose is an early implementation prototype, not a finished product.
+
+## Run locally
+
+```bash
+python3 -m http.server 8080
+```
+
+Open <http://127.0.0.1:8080/>. The practical demo is at `/demo/`.
+
+## Verify and build
+
+```bash
+python3 scripts/verify_site.py
+python3 scripts/build_pages.py
+python3 scripts/verify_site.py _site
+```
+
+`build_pages.py` copies an explicit public allowlist into `_site/`; repository tooling and documentation are not deployed as site files. For a private local denylist, set `RECOMPOSE_PRIVATE_MARKERS` to `::`-separated values before verification.
+
+## Structure
+
+- `index.html` — public explainer
+- `demo/` — sanitized interactive Today experience and inspectable fictional fixtures
+- `assets/recompose-in-practice.mp4` — narrated, captioned walkthrough
+- `scripts/build_pages.py` — explicit public artifact builder
+- `.github/workflows/pages.yml` — least-privilege GitHub Pages deployment
+
+## Deploy
+
+Push `main` to `marctheshark3/recompose-experience`. The Pages workflow verifies the repository, builds `_site/`, verifies the artifact again, and publishes only that directory.

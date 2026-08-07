@@ -1,0 +1,8 @@
+*.tmp
+*.log
+.DS_Store
+__pycache__/
+video/
+assets/recompose-narration.mp3
+proof/
+_site/

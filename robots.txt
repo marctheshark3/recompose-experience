@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://marctheshark3.github.io/recompose-experience/sitemap.xml
