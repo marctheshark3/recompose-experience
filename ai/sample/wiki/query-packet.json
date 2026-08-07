@@ -1,0 +1,26 @@
+{
+  "fixture": true,
+  "question": "What needs decision before the 9:30 project planning session?",
+  "as_of": "2026-08-07T09:00:00Z",
+  "seed_pages": ["meeting-context"],
+  "required_pages": [
+    "meeting-context",
+    "source-sovereignty",
+    "freshness-boundaries"
+  ],
+  "retrieval_contract": {
+    "max_pages": 4,
+    "max_hops": 1,
+    "required_tags": ["recompose", "decision"],
+    "required_evidence_classes": ["meeting-context", "architecture", "trust"],
+    "include_contested": true,
+    "require_provenance": true,
+    "allow_raw_corpus_access": false,
+    "freshness": {
+      "max_age_days": 3,
+      "on_stale": "withhold"
+    },
+    "on_missing_required": "block"
+  },
+  "evidence_packet": "evidence-packet.json"
+}

@@ -4,5 +4,6 @@
 __pycache__/
 video/
 assets/recompose-narration.mp3
+assets/recompose-ai-narration.mp3
 proof/
 _site/

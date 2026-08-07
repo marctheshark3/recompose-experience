@@ -25,6 +25,7 @@
     <nav aria-label="Primary navigation">
       <a href="#concept">Concept</a>
       <a href="#practice">In practice</a>
+      <a href="#ai-fabric">AI + Wiki</a>
       <a href="#trust">Trust</a>
       <a class="nav-cta" href="demo/">Try the demo</a>
     </nav>
@@ -112,9 +113,40 @@
       </div>
     </section>
 
+    <section class="ai-fabric" id="ai-fabric">
+      <div class="section-index">03 / AI + data fabric</div>
+      <div class="ai-fabric-grid">
+        <div class="ai-fabric-copy">
+          <p class="eyebrow">Grounded synthesis, not corpus roulette</p>
+          <h2>The model reasons.<br>The wiki remembers.<br><em>Recompose sets the boundary.</em></h2>
+          <p>LLM Wiki compiles source material into durable, interlinked pages with provenance, confidence, and contradiction markers. Recompose turns a decision question into a small retrieval contract, then gives the model only that evidence packet.</p>
+          <p>If a required page is absent, stale, or contested, the answer exposes the gap instead of asking the model to improvise around it.</p>
+          <a class="button primary" href="ai/">Run the fictional AI demo</a>
+        </div>
+        <div class="ai-system" role="group" aria-label="AI composition architecture">
+          <article><span>01 · Durable knowledge</span><strong>LLM Wiki</strong><small>Raw sources → compiled pages → wikilinks + provenance</small></article>
+          <div aria-hidden="true">↓ bounded retrieval</div>
+          <article class="boundary"><span>02 · Decision contract</span><strong>Recompose</strong><small>Horizon · page limit · freshness · contradiction policy</small></article>
+          <div aria-hidden="true">↓ evidence packet</div>
+          <article><span>03 · Reasoning</span><strong>LLM</strong><small>Grounded synthesis → citations → unavailable when unsafe</small></article>
+        </div>
+        <div class="ai-walkthrough">
+          <div><p class="eyebrow">72-second AI walkthrough</p><h3>Watch the knowledge fabric become a cited decision surface.</h3><p>Fictional wiki pages, an auditable contract fixture, and an illustrative synthesis that preserves missing or contested evidence.</p></div>
+          <div class="film-player">
+            <video controls playsinline preload="metadata" poster="assets/ai-demo-poster.jpg">
+              <source src="assets/recompose-ai-fabric.mp4" type="video/mp4">
+              <track kind="captions" src="assets/recompose-ai-fabric.vtt" srclang="en" label="English" default>
+              Your browser does not support embedded video. <a href="assets/recompose-ai-fabric.mp4">Download the AI walkthrough</a>.
+            </video>
+            <div class="film-meta"><span>01:09</span><span>Fictional LLM Wiki fixture</span><a href="assets/recompose-ai-fabric.mp4">Download MP4</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="film" id="film">
       <div class="film-copy">
-        <div class="section-index">03 / Walkthrough</div>
+        <div class="section-index">04 / Walkthrough</div>
         <h2>See the experience,<br>not a slide deck about it.</h2>
         <p>A fictional household, a real interaction model: orient, inspect provenance, and watch the surface fail closed when a source becomes unsafe.</p>
       </div>
@@ -129,7 +161,7 @@
     </section>
 
     <section class="trust" id="trust">
-      <div class="section-index">04 / Trust model</div>
+      <div class="section-index">05 / Trust model</div>
       <div class="trust-statement">
         <p class="eyebrow">A useful interface can still be honest.</p>
         <h2>If the evidence is unsafe, the answer is unavailable.</h2>

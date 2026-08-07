@@ -1,0 +1,45 @@
+{
+  "fixture": true,
+  "fabric": "LLM Wiki",
+  "schema": "interlinked-markdown/v1",
+  "pages": [
+    {
+      "id": "source-sovereignty",
+      "title": "Source sovereignty",
+      "path": "pages/source-sovereignty.md",
+      "raw_source": "raw/decision-record-004.md",
+      "confidence": "high",
+      "contested": false,
+      "links": ["freshness-boundaries", "meeting-context"]
+    },
+    {
+      "id": "freshness-boundaries",
+      "title": "Freshness boundaries",
+      "path": "pages/freshness-boundaries.md",
+      "raw_source": "raw/adapter-contract-weather.md",
+      "confidence": "high",
+      "contested": false,
+      "links": ["source-sovereignty", "meeting-context"]
+    },
+    {
+      "id": "route-lifecycle",
+      "title": "Route lifecycle",
+      "path": "pages/route-lifecycle.md",
+      "raw_source": "raw/design-note-route-lifecycle.md",
+      "confidence": "medium",
+      "contested": true,
+      "contradictions": ["meeting-context"],
+      "links": ["source-sovereignty", "meeting-context"]
+    },
+    {
+      "id": "meeting-context",
+      "title": "Planning context",
+      "path": "pages/meeting-context.md",
+      "raw_source": "raw/planning-session-2026-08-07.md",
+      "confidence": "medium",
+      "contested": true,
+      "contradictions": ["route-lifecycle"],
+      "links": ["source-sovereignty", "freshness-boundaries", "route-lifecycle"]
+    }
+  ]
+}

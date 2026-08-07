@@ -6,7 +6,7 @@ Public concept site and fictional interactive demo for **Recompose**: a composit
 
 The implementation prototype runs its composition process and state locally. Calendar, weather, and other services may remain upstream, but adapters request only contract-bounded fields; raw records are not copied into a central Recompose datastore. Publishing a surface is a separate, deliberate action.
 
-This repository is the public **experience/UI prototype**, not the private source-connected runtime.
+This repository is the public **experience/UI prototype**, not the private source-connected runtime. It includes a Today composition and an AI use case where LLM Wiki acts as a durable, provenance-rich data fabric.
 
 ## Public boundaries
 
@@ -37,8 +37,11 @@ python3 scripts/verify_site.py _site
 
 - `index.html` — public explainer
 - `demo/` — sanitized interactive Today experience and inspectable fictional fixtures
+- `ai/` — fictional grounded-answer experience with inspectable LLM Wiki pages and query packet
 - `assets/recompose-in-practice.mp4` — narrated, captioned walkthrough
+- `assets/recompose-ai-fabric.mp4` — narrated AI + LLM Wiki walkthrough
 - `scripts/build_pages.py` — explicit public artifact builder
+- `public-files.txt` — per-file publication allowlist; unlisted files never enter `_site/`
 - `.github/workflows/pages.yml` — least-privilege GitHub Pages deployment
 
 ## Deploy
