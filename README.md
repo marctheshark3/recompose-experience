@@ -38,6 +38,7 @@ Optional Firefox runtime smoke test (run the server and driver in separate termi
 ```bash
 python3 -m http.server 8190 --directory _site
 geckodriver --port 4444
+python3 scripts/test_verify_briefing_contract.py
 python3 scripts/verify_briefing_runtime.py
 ```
 
@@ -58,6 +59,7 @@ The runtime check exercises whole-page format switching, nested selected-card re
 - `assets/recompose-briefing.mp4` — narrated Living Briefing walkthrough
 - `scripts/build_pages.py` — explicit public artifact builder
 - `scripts/verify_briefing_runtime.py` — Firefox smoke test for page/card recomposition and stale refusal
+- `scripts/test_verify_briefing_contract.py` — mutation tests for fail-closed fixture validation
 - `public-files.txt` — per-file publication allowlist; unlisted files never enter `_site/`
 - `.github/workflows/pages.yml` — least-privilege GitHub Pages deployment
 

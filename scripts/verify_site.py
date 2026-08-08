@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -191,6 +192,11 @@ def verify_pointed_use_cases(errors: list[str]) -> None:
         errors.append("career fixture has duplicate job ids")
 
     briefing = json.loads((ROOT / "briefing" / "sample" / "data.json").read_text(encoding="utf-8"))
+    try:
+        briefing_as_of = datetime.fromisoformat(briefing["as_of"].replace("Z", "+00:00"))
+    except (KeyError, TypeError, ValueError):
+        briefing_as_of = None
+        errors.append("briefing fixture as_of timestamp is invalid")
     page_ids = {page.get("id") for page in briefing["pages"]}
     if len(page_ids) != len(briefing["pages"]):
         errors.append("briefing fixture source page IDs are duplicated")
@@ -202,6 +208,15 @@ def verify_pointed_use_cases(errors: list[str]) -> None:
             errors.append(f"briefing fixture confidence invalid: {page_id}")
         if not isinstance(page.get("contested"), bool):
             errors.append(f"briefing fixture contested state invalid: {page_id}")
+        try:
+            updated = datetime.fromisoformat(page["updated"].replace("Z", "+00:00"))
+        except (KeyError, TypeError, ValueError):
+            updated = None
+            errors.append(f"briefing fixture timestamp invalid: {page_id}")
+        if briefing_as_of and updated:
+            age_hours = (briefing_as_of - updated).total_seconds() / 3600
+            if age_hours < 0 or age_hours > briefing["contract"]["freshness_hours"]:
+                errors.append(f"briefing fixture freshness contract violated: {page_id}")
         page_ref = page.get("page")
         if not isinstance(page_ref, str) or not re.fullmatch(r"sample/wiki/[a-z0-9-]+\.md", page_ref):
             errors.append(f"briefing fixture page reference invalid: {page_id}")
@@ -216,7 +231,7 @@ def verify_pointed_use_cases(errors: list[str]) -> None:
             errors.append(f"briefing fixture misses required page: {page_id}")
     composition = briefing.get("composition", {})
     format_ids = [item.get("id") for item in composition.get("formats", [])]
-    if format_ids != ["deck", "brief", "war-room"] or len(format_ids) != len(set(format_ids)):
+    if format_ids != ["deck", "brief", "war-room"]:
         errors.append("briefing fixture page formats changed or are duplicated")
     if any(not item.get("label") or not item.get("purpose") for item in composition.get("formats", [])):
         errors.append("briefing fixture page format metadata is incomplete")
@@ -225,7 +240,7 @@ def verify_pointed_use_cases(errors: list[str]) -> None:
     if composition.get("card_frames") != ["executive", "customer", "technical"]:
         errors.append("briefing fixture selected-card frames changed")
     required_preservation = {"source_ids", "freshness", "confidence", "contested_state"}
-    if not required_preservation.issubset(set(composition.get("preserve", []))):
+    if not required_preservation.issubset(composition.get("preserve", [])):
         errors.append("briefing fixture page recomposition can drop evidence state")
     briefing_html = (ROOT / "briefing" / "index.html").read_text(encoding="utf-8")
     for contract in ("Recompose this page on the fly", "Change only the selected card", "data-format=\"deck\"", "data-format=\"brief\"", "data-format=\"war-room\""):

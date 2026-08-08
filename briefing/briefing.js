@@ -35,7 +35,6 @@ function setBusy(busy) {
 function setCompositionControls(enabled) {
   formatButtons.forEach((button) => { button.disabled = !enabled; });
   formatPrompt.disabled = !enabled;
-  recomposeButton.disabled = !enabled;
 }
 
 async function loadFixture() {
@@ -157,20 +156,25 @@ function withheldBlock(label) {
 function onePageBrief(errors) {
   const stale = hasStaleOutcome(errors);
   return `<div class="one-page-format">
-    <header class="format-hero"><span>One-page brief · recomposed live</span><h2>Harborline expansion decision</h2><p>One scrollable argument for readers who need the full decision context at once.</p></header>
+    <header class="format-hero"><span>One-page brief · recomposed live</span><h2 tabindex="-1">Harborline expansion decision</h2><p>One scrollable argument for readers who need the full decision context at once.</p></header>
     <article class="format-section selected-card" data-card="outcome">${stale ? withheldBlock("Outcome section") : outcomeSlide()}</article>
     <article class="format-section" data-card="evidence">${evidenceSlide()}</article>
     <article class="format-section" data-card="decision">${stale ? withheldBlock("Decision section") : decisionSlide()}</article>
   </div>`;
 }
 
-function warRoomPage(errors) {
+function warRoomOutcomeContent(errors) {
   const stale = hasStaleOutcome(errors);
   const copy = outcomeCopy();
+  return `<span>${copy.eyebrow}</span><h3 tabindex="-1">${stale ? "Outcome card withheld" : copy.title}</h3><p>${stale ? "Refresh pilot outcomes before operating from this card." : copy.lede}</p>${stale ? citations(["outcomes"]) : citations(["outcomes", "customer-voice", "risk-register"])}`;
+}
+
+function warRoomPage(errors) {
+  const stale = hasStaleOutcome(errors);
   return `<div class="war-room-format">
-    <header class="war-header"><div><span>Delivery war room · recomposed live</span><h2>30-day expansion control room</h2></div><b class="${stale ? "blocked-state" : "conditional-state"}">${stale ? "EVIDENCE BLOCKED" : "CONDITIONAL GO"}</b></header>
+    <header class="war-header"><div><span>Delivery war room · recomposed live</span><h2 tabindex="-1">30-day expansion control room</h2></div><b class="${stale ? "blocked-state" : "conditional-state"}">${stale ? "EVIDENCE BLOCKED" : "CONDITIONAL GO"}</b></header>
     <div class="war-grid">
-      <article class="war-card selected-card" data-card="outcome"><span>${copy.eyebrow}</span><h3>${stale ? "Outcome card withheld" : copy.title}</h3><p>${stale ? "Refresh pilot outcomes before operating from this card." : copy.lede}</p>${stale ? citations(["outcomes"]) : citations(["outcomes", "customer-voice", "risk-register"])}</article>
+      <article class="war-card selected-card" data-card="outcome">${warRoomOutcomeContent(errors)}</article>
       <article class="war-card metrics"><span>Live proof</span>${stale ? "<strong>—</strong><p>Metrics withheld</p>" : "<strong>22% · 14/16 · 0</strong><p>resolution gain · active operators · severity-one incidents</p>"}</article>
       <article class="war-card gate"><span>Unresolved gate</span><h3>Name one support owner</h3><p>Central operations and team-retained ownership remain competing proposals.</p>${citations(["risk-register", "expansion-plan"])}</article>
       <article class="war-card actions"><span>Delivery sequence</span>${stale ? `<h3>Expansion plan withheld</h3><p>Refresh pilot outcomes before carrying the 30-day expansion sequence into this format.</p>${citations(["outcomes"])}` : `<ol><li>Add two teams over 30 days</li><li>Review evidence weekly</li><li>Gate phase two on ownership</li></ol>${citations(["expansion-plan"])}`}</article>
@@ -189,24 +193,37 @@ function updateFormatControls() {
   compositionStage.className = `stage format-${pageFormat}`;
 }
 
-function renderComposition({ focus = false } = {}) {
+function updateFrameControls(errors = []) {
+  const outcomeAffected = hasStaleOutcome(errors);
+  const available = composed && !outcomeAffected && (pageFormat !== "deck" || currentSlide === "outcome");
+  frameButtons.forEach((button) => {
+    const active = button.dataset.frame === currentFrame;
+    button.classList.toggle("primary", active);
+    button.setAttribute("aria-pressed", String(active));
+    button.disabled = !available;
+  });
+  frameState.textContent = outcomeAffected ? "Outcome card withheld" : available ? currentFrame[0].toUpperCase() + currentFrame.slice(1) : "Outcome card only";
+}
+
+function focusRenderedTarget(target = "content") {
+  let selector = "h2";
+  if (target === "card") selector = '[data-card="outcome"] h2, [data-card="outcome"] h3';
+  else if (pageFormat === "brief") selector = ".format-hero h2";
+  else if (pageFormat === "war-room") selector = ".war-header h2";
+  slideContent.querySelector(selector)?.focus();
+}
+
+function renderComposition({ focus = false, focusTarget = "content" } = {}) {
   slideTabs.forEach((button) => {
     const active = button.dataset.slide === currentSlide;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  const cardFrameAvailable = composed && (pageFormat !== "deck" || currentSlide === "outcome");
-  frameButtons.forEach((button) => {
-    const active = button.dataset.frame === currentFrame;
-    button.classList.toggle("primary", active);
-    button.setAttribute("aria-pressed", String(active));
-    button.disabled = !cardFrameAvailable;
-  });
-  frameState.textContent = cardFrameAvailable ? currentFrame[0].toUpperCase() + currentFrame.slice(1) : "Outcome card only";
+  const errors = composed ? validatePacket() : [];
+  const outcomeAffected = hasStaleOutcome(errors);
+  updateFrameControls(errors);
   if (!composed) return;
 
-  const errors = validatePacket();
-  const outcomeAffected = hasStaleOutcome(errors);
   stageEmpty.hidden = true;
   stageBlocked.hidden = true;
   slideContent.hidden = false;
@@ -229,7 +246,7 @@ function renderComposition({ focus = false } = {}) {
     slideContent.innerHTML = currentSlide === "outcome" ? outcomeSlide() : currentSlide === "evidence" ? evidenceSlide() : decisionSlide();
     deckState.textContent = currentSlide === "outcome" ? `${currentSlide} · ${currentFrame}` : currentSlide;
   }
-  if (focus) slideContent.querySelector("h2")?.focus();
+  if (focus) focusRenderedTarget(focusTarget);
 }
 
 function recomposePage(format, { focus = true, source = "preset" } = {}) {
@@ -243,23 +260,40 @@ function recomposePage(format, { focus = true, source = "preset" } = {}) {
     runStatus.textContent = "Page recomposition refused because the requested format is outside the fixture contract.";
     return false;
   }
-  pageFormat = format;
-  updateFormatControls();
+  const formatChanged = format !== pageFormat;
+  if (formatChanged) {
+    pageFormat = format;
+    if (pageFormat !== "deck") currentSlide = "outcome";
+    updateFormatControls();
+    renderComposition({ focus, focusTarget: "format" });
+  } else if (focus) {
+    focusRenderedTarget("format");
+  }
   commandResult.hidden = true;
-  renderComposition({ focus });
-  formatResult.innerHTML = `<strong>Whole page recomposed:</strong> ${definition.label}. Layout and hierarchy changed; all four source IDs, freshness states, confidence labels, and the contested ownership claim were preserved.`;
-  runStatus.textContent = `The whole briefing page was recomposed as ${definition.label} from the same bounded packet${source === "prompt" ? " using the format prompt" : ""}.`;
+  formatResult.innerHTML = formatChanged
+    ? `<strong>Whole page recomposed:</strong> ${definition.label}. Layout and hierarchy changed; all four source IDs, freshness states, confidence labels, and the contested ownership claim were preserved.`
+    : `<strong>Page format confirmed:</strong> ${definition.label}. No rebuild was needed; evidence state and the current selected-card frame remain unchanged.`;
+  runStatus.textContent = formatChanged
+    ? `The whole briefing page was recomposed as ${definition.label} from the same bounded packet${source === "prompt" ? " using the format prompt" : ""}.`
+    : `The briefing already uses ${definition.label}; the existing composition was preserved.`;
   return true;
 }
 
 function classifyFormat(text) {
   const normalized = text.toLowerCase();
-  const formatKeywords = [
-    ["war-room", ["war", "delivery", "implementation", "operate", "control"]],
-    ["brief", ["one-page", "one page", "brief", "memo", "scan"]],
-    ["deck", ["deck", "slide", "presentation"]],
+  const explicitFormats = [
+    ["war-room", ["war room", "war-room", "control room"]],
+    ["brief", ["one-page", "one page", "brief", "memo"]],
+    ["deck", ["decision deck", "slide deck", "deck", "presentation"]],
   ];
-  return formatKeywords.find(([, keywords]) => keywords.some((keyword) => normalized.includes(keyword)))?.[0] || null;
+  const explicit = explicitFormats.find(([, keywords]) => keywords.some((keyword) => normalized.includes(keyword)));
+  if (explicit) return explicit[0];
+  const fallbackFormats = [
+    ["war-room", ["delivery", "implementation", "operate", "control"]],
+    ["brief", ["scan"]],
+    ["deck", ["slide"]],
+  ];
+  return fallbackFormats.find(([, keywords]) => keywords.some((keyword) => normalized.includes(keyword)))?.[0] || null;
 }
 
 async function composeBrief({ focus = true } = {}) {
@@ -366,6 +400,22 @@ function classifyQuestion(text) {
   return null;
 }
 
+function reframeOutcome(frame, { focus = true } = {}) {
+  if (!composed || outcomeStale || !fixture.composition.card_frames.includes(frame) || (pageFormat === "deck" && currentSlide !== "outcome")) return false;
+  currentFrame = frame;
+  const errors = validatePacket();
+  updateFrameControls(errors);
+  const outcomeCard = slideContent.querySelector('[data-card="outcome"]');
+  if (pageFormat === "brief" && outcomeCard) outcomeCard.innerHTML = outcomeSlide();
+  else if (pageFormat === "war-room" && outcomeCard) outcomeCard.innerHTML = warRoomOutcomeContent(errors);
+  else {
+    renderComposition({ focus });
+    return true;
+  }
+  if (focus) focusRenderedTarget("card");
+  return true;
+}
+
 composeButton.addEventListener("click", () => composeBrief());
 staleButton.addEventListener("click", () => expireOutcomes());
 recomposeButton.addEventListener("click", () => recomposePage(classifyFormat(formatPrompt.value), { source: "prompt" }));
@@ -378,9 +428,7 @@ slideTabs.forEach((button) => button.addEventListener("click", () => {
   runStatus.textContent = `Presentation moved to the ${currentSlide} card.`;
 }));
 frameButtons.forEach((button) => button.addEventListener("click", () => {
-  if (!composed || (pageFormat === "deck" && currentSlide !== "outcome")) return;
-  currentFrame = button.dataset.frame;
-  renderComposition({ focus: true });
+  if (!reframeOutcome(button.dataset.frame)) return;
   runStatus.textContent = `Only the selected outcome card was reframed for the ${currentFrame} audience; the page format and evidence packet did not change.`;
 }));
 document.querySelector("#ask-page").addEventListener("click", () => answerPage(classifyQuestion(questionInput.value)));
@@ -394,8 +442,7 @@ const state = new URLSearchParams(location.search).get("state");
 if (state) composeBrief({ focus: false }).then(() => {
   if (state === "ask") answerPage("block", { focus: false });
   if (state === "customer" || state === "card-customer") {
-    currentFrame = "customer";
-    renderComposition();
+    reframeOutcome("customer", { focus: false });
   }
   if (state === "decision") {
     currentSlide = "decision";
@@ -403,7 +450,19 @@ if (state) composeBrief({ focus: false }).then(() => {
   }
   if (state === "format-brief" || state === "format-one-page") recomposePage("brief", { focus: false });
   if (state === "format-war-room") recomposePage("war-room", { focus: false });
+  if (state === "brief-customer") {
+    recomposePage("brief", { focus: false });
+    reframeOutcome("customer", { focus: false });
+  }
+  if (state === "war-room-technical") {
+    recomposePage("war-room", { focus: false });
+    reframeOutcome("technical", { focus: false });
+  }
   if (state === "stale") expireOutcomes({ focus: false });
+  if (state === "stale-brief") {
+    recomposePage("brief", { focus: false });
+    expireOutcomes({ focus: false });
+  }
   if (state === "stale-war-room") {
     recomposePage("war-room", { focus: false });
     expireOutcomes({ focus: false });

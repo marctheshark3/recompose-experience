@@ -65,15 +65,22 @@ def main() -> int:
         )
         execute(args.driver, session_id, 'document.getElementById("compose-brief").click(); return true;')
         time.sleep(0.7)
+        execute(args.driver, session_id, 'document.querySelector("[data-slide=decision]").click(); return true;')
         execute(args.driver, session_id, 'document.getElementsByClassName("format-button")[1].click(); return true;')
         check(
-            "whole page switches to one-page brief",
-            'return document.getElementById("format-state").textContent === "One-page brief" && document.querySelectorAll(".one-page-format .format-section").length === 3 && document.querySelectorAll("#source-list .source-item").length === 4;',
+            "whole page switches to one-page brief and selects its outcome card",
+            'return document.getElementById("format-state").textContent === "One-page brief" && document.querySelector("[data-slide=outcome]").classList.contains("active") && document.querySelectorAll(".one-page-format .format-section").length === 3 && document.querySelectorAll("#source-list .source-item").length === 4 && document.activeElement.matches(".format-hero h2");',
         )
+        execute(args.driver, session_id, 'window.__briefRoot = document.querySelector(".one-page-format"); document.querySelector("[data-format=brief]").click(); return true;')
+        check(
+            "active format confirmation skips a no-op rebuild",
+            'return window.__briefRoot === document.querySelector(".one-page-format") && document.activeElement.matches(".format-hero h2") && document.getElementById("format-result").textContent.includes("Page format confirmed");',
+        )
+        execute(args.driver, session_id, 'window.__nonSelectedNodes = Array.from(document.querySelectorAll(".format-section:not([data-card=outcome])")); window.__nonSelectedBefore = window.__nonSelectedNodes.map((node) => node.textContent).join("|"); return true;')
         execute(args.driver, session_id, 'document.querySelectorAll("[data-frame]")[1].click(); return true;')
         check(
             "selected card reframes without changing page format",
-            'return document.getElementById("frame-state").textContent === "Customer" && document.getElementById("format-state").textContent === "One-page brief" && document.body.innerText.includes("Faster handoffs worked");',
+            'const nodes = Array.from(document.querySelectorAll(".format-section:not([data-card=outcome])")); return document.getElementById("frame-state").textContent === "Customer" && document.getElementById("format-state").textContent === "One-page brief" && document.body.innerText.includes("Faster handoffs worked") && window.__nonSelectedBefore === nodes.map((node) => node.textContent).join("|") && window.__nonSelectedNodes.every((node, index) => node === nodes[index]) && document.querySelector("[data-card=outcome]").contains(document.activeElement);',
         )
         execute(
             args.driver,
@@ -84,6 +91,20 @@ def main() -> int:
             "format prompt switches to war room",
             'return document.getElementById("format-state").textContent === "Delivery war room" && document.querySelectorAll(".war-room-format .war-card").length === 4;',
         )
+        execute(args.driver, session_id, 'window.__warRoomNodes = Array.from(document.querySelectorAll(".war-card:not([data-card=outcome])")); window.__warRoomStable = window.__warRoomNodes.map((node) => node.textContent).join("|"); document.querySelector("[data-frame=technical]").click(); return true;')
+        check(
+            "war-room card reframes without rebuilding unrelated cards",
+            'const nodes = Array.from(document.querySelectorAll(".war-card:not([data-card=outcome])")); return document.getElementById("format-state").textContent === "Delivery war room" && document.getElementById("frame-state").textContent === "Technical" && window.__warRoomStable === nodes.map((node) => node.textContent).join("|") && window.__warRoomNodes.every((node, index) => node === nodes[index]) && document.querySelector("[data-card=outcome]").contains(document.activeElement);',
+        )
+        execute(
+            args.driver,
+            session_id,
+            'document.getElementById("format-prompt").value = "Turn this into a one-page delivery brief"; document.getElementById("recompose-page").click(); return true;',
+        )
+        check(
+            "explicit one-page intent outranks generic delivery wording",
+            'return document.getElementById("format-state").textContent === "One-page brief";',
+        )
         execute(
             args.driver,
             session_id,
@@ -91,7 +112,17 @@ def main() -> int:
         )
         check(
             "unsupported format fails closed",
-            'return document.getElementById("format-result").textContent.includes("Unsupported format") && document.getElementById("format-state").textContent === "Delivery war room";',
+            'return document.getElementById("format-result").textContent.includes("Unsupported format") && document.getElementById("format-state").textContent === "One-page brief";',
+        )
+
+        navigate("state=stale-brief&qa=stale-brief")
+        check(
+            "stale brief withholds outcome and decision sections",
+            'return document.getElementById("format-state").textContent === "One-page brief" && document.querySelectorAll(".inline-withheld").length === 2 && !document.body.innerText.includes("22% faster case resolution");',
+        )
+        check(
+            "stale outcome disables audience reframing",
+            'return Array.from(document.querySelectorAll("[data-frame]")).every((button) => button.disabled) && document.getElementById("frame-state").textContent === "Outcome card withheld";',
         )
 
         navigate("state=stale-war-room&qa=stale")
