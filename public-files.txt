@@ -18,6 +18,9 @@ assets/briefing-poster.jpg
 assets/end-to-end-poster.jpg
 assets/recompose-end-to-end.mp4
 assets/recompose-end-to-end.vtt
+assets/hermes-end-to-end-poster.jpg
+assets/recompose-hermes-end-to-end.mp4
+assets/recompose-hermes-end-to-end.vtt
 assets/recompose-career.mp4
 assets/recompose-career.vtt
 assets/recompose-briefing.mp4

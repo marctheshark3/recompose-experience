@@ -38,6 +38,9 @@ REQUIRED = (
     ROOT / "assets" / "end-to-end-poster.jpg",
     ROOT / "assets" / "recompose-end-to-end.mp4",
     ROOT / "assets" / "recompose-end-to-end.vtt",
+    ROOT / "assets" / "hermes-end-to-end-poster.jpg",
+    ROOT / "assets" / "recompose-hermes-end-to-end.mp4",
+    ROOT / "assets" / "recompose-hermes-end-to-end.vtt",
     ROOT / "demo" / "demo.css",
     ROOT / "demo" / "demo.js",
     ROOT / "demo" / "sample" / "calendar.json",
@@ -208,10 +211,10 @@ def verify_pointed_use_cases(errors: list[str]) -> None:
             errors.append(f"public Wiki fixture marker missing: {relative}")
 
 
-def verify_end_to_end_media(errors: list[str]) -> None:
-    video = ROOT / "assets" / "recompose-end-to-end.mp4"
-    poster = ROOT / "assets" / "end-to-end-poster.jpg"
-    captions = ROOT / "assets" / "recompose-end-to-end.vtt"
+def verify_five_minute_media(errors: list[str], stem: str, poster_name: str) -> None:
+    video = ROOT / "assets" / f"{stem}.mp4"
+    poster = ROOT / "assets" / poster_name
+    captions = ROOT / "assets" / f"{stem}.vtt"
     if not all(path.is_file() for path in (video, poster, captions)):
         return
     ffprobe = shutil.which("ffprobe")
@@ -285,7 +288,8 @@ def main() -> None:
     for path in REQUIRED:
         if not path.is_file() or path.stat().st_size == 0:
             errors.append(f"required artifact missing or empty: {path.relative_to(ROOT)}")
-    verify_end_to_end_media(errors)
+    verify_five_minute_media(errors, "recompose-end-to-end", "end-to-end-poster.jpg")
+    verify_five_minute_media(errors, "recompose-hermes-end-to-end", "hermes-end-to-end-poster.jpg")
 
     for page in HTML_FILES:
         if not page.is_file():
@@ -320,8 +324,10 @@ def main() -> None:
 
     landing = (ROOT / "index.html").read_text(encoding="utf-8") if (ROOT / "index.html").is_file() else ""
     captions = (ROOT / "assets" / "recompose-end-to-end.vtt").read_text(encoding="utf-8") if (ROOT / "assets" / "recompose-end-to-end.vtt").is_file() else ""
+    hermes_captions = (ROOT / "assets" / "recompose-hermes-end-to-end.vtt").read_text(encoding="utf-8") if (ROOT / "assets" / "recompose-hermes-end-to-end.vtt").is_file() else ""
     captions_normalized = re.sub(r"\s+", " ", captions)
-    for contract in ("recompose-end-to-end.mp4", "recompose-end-to-end.vtt", "05:00", "no connected model"):
+    hermes_captions_normalized = re.sub(r"\s+", " ", hermes_captions)
+    for contract in ("recompose-hermes-end-to-end.mp4", "recompose-hermes-end-to-end.vtt", "05:00", "no private Wiki"):
         if contract.casefold() not in landing.casefold():
             errors.append(f"end-to-end landing contract missing: {contract}")
     for contract in ("connects no private Wiki and runs no model", "prewritten illustrative synthesis", "In production", "The synthesis stays withheld"):
@@ -329,6 +335,11 @@ def main() -> None:
             errors.append(f"end-to-end truth boundary missing: {contract}")
     if captions.count("-->") < 20:
         errors.append("end-to-end captions do not cover the full narrative")
+    for contract in ("real Hermes session invokes a read-only Recompose bridge", "This synthesis is real, not prewritten", "model invocation is explicitly skipped", "Everything shown here is fictional and public-safe", "Private Wiki connectivity remains illustrative", "Hermes is therefore optional", "Recompose remains the trust boundary"):
+        if contract.casefold() not in hermes_captions_normalized.casefold():
+            errors.append(f"Hermes end-to-end truth boundary missing: {contract}")
+    if hermes_captions.count("-->") < 50:
+        errors.append("Hermes end-to-end captions do not cover the full narrative")
 
     if errors:
         raise SystemExit("\n".join(errors))

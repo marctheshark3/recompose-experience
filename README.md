@@ -12,7 +12,7 @@ This repository is the public **experience/UI prototype**, not the private sourc
 
 - Every value in the demo and sample JSON files is fictional.
 - This repository contains no private corpus, generated household artifact, private network address, credential, or production endpoint.
-- The demo is static, calls no API, and collects no data.
+- The published pages are static, call no API, and collect no data. The Hermes walkthrough records a real workshop run against the same fictional fixture; playing the video invokes nothing.
 - Recompose is an early implementation prototype, not a finished product.
 
 ## Run locally
@@ -42,6 +42,7 @@ python3 scripts/verify_site.py _site
 - `briefing/` — living presentation room with audience reframing and freshness refusal
 - `assets/recompose-in-practice.mp4` — narrated, captioned quick walkthrough
 - `assets/recompose-end-to-end.mp4` — five-minute narrated system demo covering architecture, contracts, use cases, and refusal paths
+- `assets/recompose-hermes-end-to-end.mp4` — five-minute recorded Hermes run through bridge validation, real bounded model synthesis, citation checks, delivery, and pre-inference refusal
 - `assets/recompose-ai-fabric.mp4` — narrated AI + LLM Wiki walkthrough
 - `assets/recompose-career.mp4` — narrated Career Match walkthrough
 - `assets/recompose-briefing.mp4` — narrated Living Briefing walkthrough
@@ -51,4 +52,4 @@ python3 scripts/verify_site.py _site
 
 ## Deploy
 
-Push `main` to `marctheshark3/recompose-experience`. The Pages workflow verifies the repository, builds `_site/`, verifies the artifact again, and publishes only that directory.
+When public publishing is intentionally re-enabled, push `main` to `marctheshark3/recompose-experience`. The Pages workflow verifies the repository, builds `_site/`, verifies the artifact again, and publishes only that directory.
