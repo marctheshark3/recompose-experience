@@ -1,0 +1,361 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.000
+Recompose starts with a mismatch.
+
+2
+00:00:02.000 --> 00:00:05.767
+Information is organized by source, but decisions are
+not.
+
+3
+00:00:05.767 --> 00:00:09.300
+A calendar, a Wiki, and an operational system may all
+
+4
+00:00:09.300 --> 00:00:12.567
+be correct without answering what deserves attention
+now.
+
+5
+00:00:12.567 --> 00:00:15.200
+Recompose is a local composition layer.
+
+6
+00:00:15.200 --> 00:00:20.367
+It reads bounded fields from trusted sources and
+shapes them around one decision horizon.
+
+7
+00:00:20.367 --> 00:00:24.867
+It is not another inbox, universal database, or
+unrestricted agent.
+
+8
+00:00:24.867 --> 00:00:27.467
+The first principle is source sovereignty.
+
+9
+00:00:27.467 --> 00:00:30.633
+Calendar records remain authoritative in the calendar.
+
+10
+00:00:30.633 --> 00:00:33.600
+Authored knowledge stays authoritative in the Wiki.
+
+11
+00:00:33.600 --> 00:00:37.100
+Recompose does not copy everything into a new center.
+
+12
+00:00:37.100 --> 00:00:41.033
+Begin with the decision: name the question, audience,
+and time boundary.
+
+13
+00:00:41.033 --> 00:00:42.967
+Bind only the required fields.
+
+14
+00:00:42.967 --> 00:00:45.233
+Compose within explicit contracts.
+
+15
+00:00:45.233 --> 00:00:48.933
+Then use, inspect, refresh, or expire the resulting
+route.
+
+16
+00:00:48.933 --> 00:00:51.500
+The architecture separates four roles.
+
+17
+00:00:51.500 --> 00:00:53.133
+Sources own raw records.
+
+18
+00:00:53.133 --> 00:00:58.333
+LLM Wiki supplies durable pages, links, provenance,
+confidence, and contradictions.
+
+19
+00:00:58.333 --> 00:01:00.600
+Recompose controls the boundary.
+
+20
+00:01:00.600 --> 00:01:02.633
+The output is a decision surface.
+
+21
+00:01:02.633 --> 00:01:03.900
+A model is optional.
+
+22
+00:01:03.900 --> 00:01:06.967
+In production it would receive only the validated
+packet.
+
+23
+00:01:06.967 --> 00:01:08.033
+The Wiki remembers.
+
+24
+00:01:08.033 --> 00:01:09.367
+The model reasons.
+
+25
+00:01:09.367 --> 00:01:12.833
+Recompose decides what evidence may cross the
+boundary.
+
+26
+00:01:12.833 --> 00:01:18.800
+The boundary is a contract: question, horizon,
+evidence classes, page and hop limits, freshness,
+
+27
+00:01:18.800 --> 00:01:24.033
+provenance, contradiction policy, and the required
+response when evidence is missing or unsafe.
+
+28
+00:01:24.033 --> 00:01:28.533
+This public experience connects no private Wiki and
+runs no model.
+
+29
+00:01:28.533 --> 00:01:30.767
+Its pages and outputs are fictional.
+
+30
+00:01:30.767 --> 00:01:36.333
+Browser-side packet loading, validation, citation
+checking, and failure behavior do execute.
+
+31
+00:01:36.333 --> 00:01:42.467
+On the successful path, four bounded pages pass
+limits, freshness, provenance, and citation checks.
+
+32
+00:01:42.467 --> 00:01:47.967
+The browser then reveals a prewritten illustrative
+synthesis attached to the packet that admitted it.
+
+33
+00:01:47.967 --> 00:01:51.633
+Remove one required page and the validator refuses the
+result.
+
+34
+00:01:51.633 --> 00:01:53.633
+The synthesis stays withheld.
+
+35
+00:01:53.633 --> 00:01:57.800
+Missing evidence does not become permission for
+plausible improvisation.
+
+36
+00:01:57.800 --> 00:02:01.767
+The persistent object is not a generated answer; it is
+the contract.
+
+37
+00:02:01.767 --> 00:02:06.600
+Authority stays upstream, memory remains durable,
+evidence stays bounded,
+
+38
+00:02:06.600 --> 00:02:09.767
+and presentation can change without rewriting facts.
+
+39
+00:02:09.767 --> 00:02:12.033
+Now apply that to a career loop.
+
+40
+00:02:12.033 --> 00:02:14.733
+A fictional candidate has a Wiki-shaped resume,
+
+41
+00:02:14.733 --> 00:02:20.500
+while a dated search page holds three synthetic
+openings under freshness and packet-size rules.
+
+42
+00:02:20.500 --> 00:02:24.033
+The browser compares declared required and bonus
+skills,
+
+43
+00:02:24.033 --> 00:02:28.200
+ranks every opening, and promotes only roles above the
+minimum score.
+
+44
+00:02:28.200 --> 00:02:33.300
+Weak alternatives remain visible, making the
+comparison inspectable rather than magical.
+
+45
+00:02:33.300 --> 00:02:37.267
+The selected card exposes matched requirements, bonus
+signals,
+
+46
+00:02:37.267 --> 00:02:40.933
+gaps, and links to the resume, opening, and report
+fixture.
+
+47
+00:02:40.933 --> 00:02:45.067
+The score is local; no hidden model judgment is
+presented as fact.
+
+48
+00:02:45.067 --> 00:02:49.200
+Ask why it ranked first, what evidence is missing, or
+what happens next.
+
+49
+00:02:49.200 --> 00:02:53.667
+These are supported deterministic intents, not
+arbitrary model calls,
+
+50
+00:02:53.667 --> 00:02:56.767
+and each answer stays bounded to cited sources.
+
+51
+00:02:56.767 --> 00:03:00.433
+Reshape the same match from evidence into actions or
+gaps.
+
+52
+00:03:00.433 --> 00:03:03.100
+The knowledge does not mutate with the presentation.
+
+53
+00:03:03.100 --> 00:03:07.667
+In production, a scheduled loop could file the
+reviewed report back to Wiki.
+
+54
+00:03:07.667 --> 00:03:13.000
+Remove the required resume and rankings, questions,
+and recommendations become unavailable.
+
+55
+00:03:13.000 --> 00:03:18.933
+The interface does not infer a candidate profile from
+openings; it identifies the missing authority.
+
+56
+00:03:18.933 --> 00:03:23.067
+The second loop applies the same system to an
+organizational decision.
+
+57
+00:03:23.067 --> 00:03:29.267
+Four fictional Wiki pages describe pilot outcomes,
+customer voice, risks, and an expansion plan.
+
+58
+00:03:29.267 --> 00:03:33.867
+Compose the briefing and the browser validates every
+page before revealing the deck.
+
+59
+00:03:33.867 --> 00:03:38.733
+Outcome claims, technical proof, and the decision
+remain linked to the bounded packet.
+
+60
+00:03:38.733 --> 00:03:41.900
+The source rail exposes freshness and disagreement.
+
+61
+00:03:41.900 --> 00:03:48.067
+The risk register says support ownership is
+unresolved; the expansion plan assumes it is settled.
+
+62
+00:03:48.067 --> 00:03:52.400
+Recompose preserves that contradiction instead of
+manufacturing consensus.
+
+63
+00:03:52.400 --> 00:03:57.933
+Ask what blocks approval, where the twenty-two percent
+came from, or what invalidates the card.
+
+64
+00:03:57.933 --> 00:04:03.300
+Unsupported free-form questions are refused; supported
+answers cite the current packet.
+
+65
+00:04:03.300 --> 00:04:07.367
+Reframe the outcome for executive, customer, or
+technical audiences.
+
+66
+00:04:07.367 --> 00:04:12.033
+Only that card exposes variants because only that card
+defines them.
+
+67
+00:04:12.033 --> 00:04:14.467
+Controls do not pretend to apply everywhere.
+
+68
+00:04:14.467 --> 00:04:20.433
+The decision card advances a bounded next step while
+preserving unresolved ownership as a blocker.
+
+69
+00:04:20.433 --> 00:04:23.900
+Useful composition does not require forced certainty.
+
+70
+00:04:23.900 --> 00:04:28.500
+Expire the outcomes page and dependent outcome and
+decision cards are withheld,
+
+71
+00:04:28.500 --> 00:04:31.567
+while independent evidence stays inspectable.
+
+72
+00:04:31.567 --> 00:04:35.000
+Questions relying on the expired claim are blocked
+too.
+
+73
+00:04:35.000 --> 00:04:37.133
+Selective refusal is the product.
+
+74
+00:04:37.133 --> 00:04:40.000
+The contract declares failure before retrieval.
+
+75
+00:04:40.000 --> 00:04:43.267
+When it breaks, Recompose withholds dependent claims,
+
+76
+00:04:43.267 --> 00:04:47.667
+preserves safe evidence, and names the authority that
+must refresh.
+
+77
+00:04:47.667 --> 00:04:53.300
+End to end: source records become durable Wiki memory;
+a contract bounds evidence;
+
+78
+00:04:53.300 --> 00:05:00.000
+an optional reasoner stays inside the packet; and the
+surface can orient, explain, reshape, or refuse.

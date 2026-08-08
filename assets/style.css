@@ -105,7 +105,7 @@ h1 em,h2 em{font-weight:500;color:var(--gold-soft)}
 .film-copy p{max-width:500px;color:#555b58}
 .film-player{min-width:0;background:#080b0c;padding:10px 10px 0;box-shadow:0 28px 70px rgba(30,28,22,.18)}
 .film-player video{display:block;width:100%;aspect-ratio:16/9;background:#070d12}
-.film-meta{display:flex;justify-content:space-between;gap:12px;padding:12px 15px;background:#10181e;color:#a5b1b8;font:9px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.film-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:12px 15px;background:#10181e;color:#a5b1b8;font:9px var(--mono);text-transform:uppercase;letter-spacing:.08em}
 .film-meta a{color:#d9e0e3}
 .use-cases{padding:125px max(20px,calc((100vw - var(--max))/2));background:#09121a;border-bottom:1px solid var(--line)}
 .use-cases-head{max-width:880px;margin:0 0 72px}

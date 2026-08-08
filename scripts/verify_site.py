@@ -6,6 +6,8 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -33,6 +35,9 @@ REQUIRED = (
     ROOT / "assets" / "briefing-poster.jpg",
     ROOT / "assets" / "recompose-briefing.mp4",
     ROOT / "assets" / "recompose-briefing.vtt",
+    ROOT / "assets" / "end-to-end-poster.jpg",
+    ROOT / "assets" / "recompose-end-to-end.mp4",
+    ROOT / "assets" / "recompose-end-to-end.vtt",
     ROOT / "demo" / "demo.css",
     ROOT / "demo" / "demo.js",
     ROOT / "demo" / "sample" / "calendar.json",
@@ -203,6 +208,75 @@ def verify_pointed_use_cases(errors: list[str]) -> None:
             errors.append(f"public Wiki fixture marker missing: {relative}")
 
 
+def verify_end_to_end_media(errors: list[str]) -> None:
+    video = ROOT / "assets" / "recompose-end-to-end.mp4"
+    poster = ROOT / "assets" / "end-to-end-poster.jpg"
+    captions = ROOT / "assets" / "recompose-end-to-end.vtt"
+    if not all(path.is_file() for path in (video, poster, captions)):
+        return
+    ffprobe = shutil.which("ffprobe")
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffprobe or not ffmpeg:
+        errors.append("ffmpeg and ffprobe are required to verify public media")
+        return
+
+    def probe(path: Path) -> dict:
+        result = subprocess.run(
+            [ffprobe, "-v", "error", "-show_entries", "format=duration:stream=codec_name,codec_type,width,height,pix_fmt,r_frame_rate", "-of", "json", str(path)],
+            check=False, capture_output=True, text=True,
+        )
+        if result.returncode:
+            errors.append(f"ffprobe rejected {path.relative_to(ROOT)}")
+            return {}
+        return json.loads(result.stdout)
+
+    video_probe = probe(video)
+    streams = video_probe.get("streams", [])
+    video_stream = next((stream for stream in streams if stream.get("codec_type") == "video"), {})
+    audio_stream = next((stream for stream in streams if stream.get("codec_type") == "audio"), {})
+    if abs(float(video_probe.get("format", {}).get("duration", 0)) - 300.0) > 0.05:
+        errors.append("end-to-end video duration is not five minutes")
+    if (video_stream.get("codec_name"), video_stream.get("width"), video_stream.get("height"), video_stream.get("pix_fmt"), video_stream.get("r_frame_rate")) != ("h264", 1280, 720, "yuv420p", "30/1"):
+        errors.append("end-to-end video encoding contract changed")
+    if audio_stream.get("codec_name") != "aac":
+        errors.append("end-to-end audio encoding contract changed")
+    atoms = video.read_bytes()
+    if atoms.find(b"moov") < 0 or atoms.find(b"mdat") < 0 or atoms.find(b"moov") > atoms.find(b"mdat"):
+        errors.append("end-to-end video is not faststart optimized")
+    decode = subprocess.run([ffmpeg, "-v", "error", "-i", str(video), "-f", "null", "-"], check=False, capture_output=True)
+    if decode.returncode:
+        errors.append("end-to-end video does not decode cleanly")
+
+    poster_probe = probe(poster)
+    poster_stream = next(iter(poster_probe.get("streams", [])), {})
+    if (poster_stream.get("codec_name"), poster_stream.get("width"), poster_stream.get("height")) != ("mjpeg", 1280, 720):
+        errors.append("end-to-end poster must be a 1280x720 JPEG")
+
+    text = captions.read_text(encoding="utf-8")
+    cue_pattern = re.compile(r"(?:^|\n\n)\d+\n(\d\d):(\d\d):(\d\d)\.(\d{3}) --> (\d\d):(\d\d):(\d\d)\.(\d{3})\n(.+?)(?=\n\n|\Z)", re.S)
+    cues = cue_pattern.findall(text)
+    if not text.startswith("WEBVTT\n") or len(cues) < 50:
+        errors.append("end-to-end captions are malformed or too sparse")
+        return
+
+    def seconds(parts: tuple[str, ...]) -> float:
+        return int(parts[0]) * 3600 + int(parts[1]) * 60 + int(parts[2]) + int(parts[3]) / 1000
+
+    previous_end = 0.0
+    for cue in cues:
+        start, end = seconds(cue[:4]), seconds(cue[4:8])
+        lines = cue[8].splitlines()
+        if abs(start - previous_end) > 0.05 or end <= start:
+            errors.append("end-to-end caption timing is not contiguous and monotonic")
+            break
+        if len(lines) > 2 or any(len(line) > 54 for line in lines):
+            errors.append("end-to-end caption cue exceeds the two-line display contract")
+            break
+        previous_end = end
+    if abs(previous_end - 300.0) > 0.05:
+        errors.append("end-to-end captions do not end with the video")
+
+
 def main() -> None:
     errors: list[str] = []
     verify_wiki_fixture(errors)
@@ -211,6 +285,7 @@ def main() -> None:
     for path in REQUIRED:
         if not path.is_file() or path.stat().st_size == 0:
             errors.append(f"required artifact missing or empty: {path.relative_to(ROOT)}")
+    verify_end_to_end_media(errors)
 
     for page in HTML_FILES:
         if not page.is_file():
@@ -242,6 +317,18 @@ def main() -> None:
     for contract in ("Fictional public fixture", "Expired source", "fail closed", "aria-label=\"Hourly forecast\""):
         if contract.casefold() not in demo.casefold():
             errors.append(f"demo contract missing: {contract}")
+
+    landing = (ROOT / "index.html").read_text(encoding="utf-8") if (ROOT / "index.html").is_file() else ""
+    captions = (ROOT / "assets" / "recompose-end-to-end.vtt").read_text(encoding="utf-8") if (ROOT / "assets" / "recompose-end-to-end.vtt").is_file() else ""
+    captions_normalized = re.sub(r"\s+", " ", captions)
+    for contract in ("recompose-end-to-end.mp4", "recompose-end-to-end.vtt", "05:00", "no connected model"):
+        if contract.casefold() not in landing.casefold():
+            errors.append(f"end-to-end landing contract missing: {contract}")
+    for contract in ("connects no private Wiki and runs no model", "prewritten illustrative synthesis", "In production", "The synthesis stays withheld"):
+        if contract.casefold() not in captions_normalized.casefold():
+            errors.append(f"end-to-end truth boundary missing: {contract}")
+    if captions.count("-->") < 20:
+        errors.append("end-to-end captions do not cover the full narrative")
 
     if errors:
         raise SystemExit("\n".join(errors))

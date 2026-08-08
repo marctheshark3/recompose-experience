@@ -40,7 +40,8 @@ python3 scripts/verify_site.py _site
 - `ai/` — fictional grounded-answer experience with inspectable LLM Wiki pages and query packet
 - `career/` — resume + daily job-search match loop with ask/change-card states
 - `briefing/` — living presentation room with audience reframing and freshness refusal
-- `assets/recompose-in-practice.mp4` — narrated, captioned walkthrough
+- `assets/recompose-in-practice.mp4` — narrated, captioned quick walkthrough
+- `assets/recompose-end-to-end.mp4` — five-minute narrated system demo covering architecture, contracts, use cases, and refusal paths
 - `assets/recompose-ai-fabric.mp4` — narrated AI + LLM Wiki walkthrough
 - `assets/recompose-career.mp4` — narrated Career Match walkthrough
 - `assets/recompose-briefing.mp4` — narrated Living Briefing walkthrough
