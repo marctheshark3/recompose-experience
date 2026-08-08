@@ -191,7 +191,22 @@ def verify_pointed_use_cases(errors: list[str]) -> None:
         errors.append("career fixture has duplicate job ids")
 
     briefing = json.loads((ROOT / "briefing" / "sample" / "data.json").read_text(encoding="utf-8"))
-    page_ids = {page["id"] for page in briefing["pages"]}
+    page_ids = {page.get("id") for page in briefing["pages"]}
+    if len(page_ids) != len(briefing["pages"]):
+        errors.append("briefing fixture source page IDs are duplicated")
+    for page in briefing["pages"]:
+        page_id = page.get("id", "<missing>")
+        if not page.get("id") or not page.get("title"):
+            errors.append(f"briefing fixture source identity missing: {page_id}")
+        if page.get("confidence") not in {"high", "medium", "low"}:
+            errors.append(f"briefing fixture confidence invalid: {page_id}")
+        if not isinstance(page.get("contested"), bool):
+            errors.append(f"briefing fixture contested state invalid: {page_id}")
+        page_ref = page.get("page")
+        if not isinstance(page_ref, str) or not re.fullmatch(r"sample/wiki/[a-z0-9-]+\.md", page_ref):
+            errors.append(f"briefing fixture page reference invalid: {page_id}")
+        elif not (ROOT / "briefing" / page_ref).is_file():
+            errors.append(f"briefing fixture page reference missing: {page_id}")
     if not briefing.get("fixture"):
         errors.append("briefing fixture is not explicitly fictional")
     if len(briefing["pages"]) > briefing["contract"]["max_pages"]:
@@ -199,6 +214,23 @@ def verify_pointed_use_cases(errors: list[str]) -> None:
     for page_id in briefing["contract"]["required_pages"]:
         if page_id not in page_ids:
             errors.append(f"briefing fixture misses required page: {page_id}")
+    composition = briefing.get("composition", {})
+    format_ids = [item.get("id") for item in composition.get("formats", [])]
+    if format_ids != ["deck", "brief", "war-room"] or len(format_ids) != len(set(format_ids)):
+        errors.append("briefing fixture page formats changed or are duplicated")
+    if any(not item.get("label") or not item.get("purpose") for item in composition.get("formats", [])):
+        errors.append("briefing fixture page format metadata is incomplete")
+    if composition.get("default_format") not in format_ids:
+        errors.append("briefing fixture default page format is unavailable")
+    if composition.get("card_frames") != ["executive", "customer", "technical"]:
+        errors.append("briefing fixture selected-card frames changed")
+    required_preservation = {"source_ids", "freshness", "confidence", "contested_state"}
+    if not required_preservation.issubset(set(composition.get("preserve", []))):
+        errors.append("briefing fixture page recomposition can drop evidence state")
+    briefing_html = (ROOT / "briefing" / "index.html").read_text(encoding="utf-8")
+    for contract in ("Recompose this page on the fly", "Change only the selected card", "data-format=\"deck\"", "data-format=\"brief\"", "data-format=\"war-room\""):
+        if contract.casefold() not in briefing_html.casefold():
+            errors.append(f"briefing recomposition control missing: {contract}")
 
     for relative in (
         "career/sample/wiki/resume.md", "career/sample/wiki/daily-search-2026-08-07.md",

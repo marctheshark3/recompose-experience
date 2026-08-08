@@ -2,17 +2,26 @@ const sourceList = document.querySelector("#source-list");
 const slideContent = document.querySelector("#slide-content");
 const stageEmpty = document.querySelector("#stage-empty");
 const stageBlocked = document.querySelector("#stage-blocked");
+const compositionStage = document.querySelector("#composition-stage");
 const deckState = document.querySelector("#deck-state");
 const packetState = document.querySelector("#packet-state");
 const frameState = document.querySelector("#frame-state");
+const formatState = document.querySelector("#format-state");
+const formatResult = document.querySelector("#format-result");
+const formatPrompt = document.querySelector("#format-prompt");
 const runStatus = document.querySelector("#run-status");
 const commandResult = document.querySelector("#command-result");
 const questionInput = document.querySelector("#page-question");
 const composeButton = document.querySelector("#compose-brief");
 const staleButton = document.querySelector("#stale-metrics");
+const recomposeButton = document.querySelector("#recompose-page");
+const formatButtons = [...document.querySelectorAll("[data-format]")];
+const frameButtons = [...document.querySelectorAll("[data-frame]")];
+const slideTabs = [...document.querySelectorAll("[data-slide]")];
 let fixture;
 let currentSlide = "outcome";
 let currentFrame = "executive";
+let pageFormat = "deck";
 let composed = false;
 let outcomeStale = false;
 let operationId = 0;
@@ -20,6 +29,13 @@ let operationId = 0;
 function setBusy(busy) {
   composeButton.disabled = busy;
   staleButton.disabled = busy;
+  recomposeButton.disabled = busy || !composed;
+}
+
+function setCompositionControls(enabled) {
+  formatButtons.forEach((button) => { button.disabled = !enabled; });
+  formatPrompt.disabled = !enabled;
+  recomposeButton.disabled = !enabled;
 }
 
 async function loadFixture() {
@@ -34,19 +50,48 @@ function page(id) {
   return fixture.pages.find((item) => item.id === id);
 }
 
+function formatDefinition(id) {
+  return fixture.composition.formats.find((format) => format.id === id);
+}
+
 function validatePacket() {
   const ids = new Set(fixture.pages.map((item) => item.id));
+  const formatIds = fixture.composition?.formats?.map((format) => format.id) || [];
   const errors = [];
-  if (!fixture.fixture) errors.push("fixture marker missing");
-  if (fixture.pages.length > fixture.contract.max_pages) errors.push("page limit exceeded");
-  fixture.contract.required_pages.forEach((id) => { if (!ids.has(id)) errors.push(`missing ${id}`); });
+  if (!fixture.fixture) errors.push({ code: "fixture", message: "fixture marker missing" });
+  if (fixture.pages.length > fixture.contract.max_pages) errors.push({ code: "page-budget", message: "page limit exceeded" });
+  if (ids.size !== fixture.pages.length) errors.push({ code: "source-ids", message: "source page IDs must be unique" });
+  fixture.contract.required_pages.forEach((id) => {
+    if (!ids.has(id)) errors.push({ code: "missing", pageId: id, message: `missing ${id}` });
+  });
+  if (!formatIds.length || new Set(formatIds).size !== formatIds.length) errors.push({ code: "formats", message: "invalid composition formats" });
+  if (!formatIds.includes(fixture.composition?.default_format)) errors.push({ code: "default-format", message: "default format unavailable" });
+  for (const required of ["source_ids", "freshness", "confidence", "contested_state"]) {
+    if (!fixture.composition?.preserve?.includes(required)) errors.push({ code: "preservation", pageId: required, message: `preservation rule missing: ${required}` });
+  }
   const asOf = Date.parse(fixture.as_of);
   fixture.pages.forEach((item) => {
+    if (!item.id || !item.title) errors.push({ code: "source-identity", pageId: item.id, message: "source page identity missing" });
+    if (!["high", "medium", "low"].includes(item.confidence)) errors.push({ code: "confidence", pageId: item.id, message: `invalid confidence for ${item.id}` });
+    if (typeof item.contested !== "boolean") errors.push({ code: "contested", pageId: item.id, message: `invalid contested state for ${item.id}` });
+    if (typeof item.page !== "string" || !/^sample\/wiki\/[a-z0-9-]+\.md$/.test(item.page)) {
+      errors.push({ code: "source-reference", pageId: item.id, message: `invalid page reference for ${item.id}` });
+    }
     const ageHours = (asOf - Date.parse(item.updated)) / 3600000;
-    if (!Number.isFinite(ageHours) || ageHours > fixture.contract.freshness_hours) errors.push(`stale ${item.id}`);
+    if (!Number.isFinite(ageHours) || ageHours > fixture.contract.freshness_hours) {
+      errors.push({ code: "stale", pageId: item.id, message: `stale ${item.id}` });
+    }
   });
-  if (outcomeStale) errors.push("stale outcomes");
-  return [...new Set(errors)];
+  if (outcomeStale) errors.push({ code: "stale", pageId: "outcomes", message: "stale outcomes" });
+  return errors.filter((error, index) => errors.findIndex((candidate) => candidate.code === error.code && candidate.pageId === error.pageId && candidate.message === error.message) === index);
+}
+
+function errorMessages(errors) {
+  return errors.map((error) => error.message);
+}
+
+function hasStaleOutcome(errors) {
+  return errors.some((error) => error.code === "stale" && error.pageId === "outcomes");
 }
 
 function renderSources() {
@@ -62,25 +107,29 @@ function citations(ids) {
   return `<div class="citation-row">${ids.map((id) => `<a href="${page(id).page}">[${id}]</a>`).join("")}<span>fictional Wiki packet</span></div>`;
 }
 
-function outcomeSlide() {
+function outcomeCopy() {
   const variants = {
     executive: {
-      eyebrow: "Executive frame · card 01",
+      eyebrow: "Executive frame · outcome",
       title: "Expansion is earned. One ownership decision remains.",
       lede: "The pilot improved resolution speed and sustained operator use without a severity-one incident. Approve the 30-day expansion only after support ownership is named.",
     },
     customer: {
-      eyebrow: "Customer frame · card 01",
+      eyebrow: "Customer frame · outcome",
       title: "Faster handoffs worked. Exception ownership did not.",
       lede: "Supervisors saw the operational gain. Operators were equally clear about the unresolved friction: exceptions crossing teams need one accountable owner.",
     },
     technical: {
-      eyebrow: "Technical frame · card 01",
+      eyebrow: "Technical frame · outcome",
       title: "The evidence chain is healthy; the operating model is not settled.",
       lede: "Fresh outcome and adoption pages support expansion. The risk register preserves two conflicting support models, so architecture cannot silently choose one.",
     }
   };
-  const copy = variants[currentFrame];
+  return variants[currentFrame];
+}
+
+function outcomeSlide() {
+  const copy = outcomeCopy();
   return `<span>${copy.eyebrow}</span><h2 tabindex="-1">${copy.title}</h2><p class="lede">${copy.lede}</p>
     <div class="proof-grid"><article><b>22%</b><span>faster case resolution</span></article><article><b>14/16</b><span>operators active weekly</span></article><article><b>0</b><span>severity-one incidents</span></article></div>
     <div class="decision-box"><strong>Human decision still required</strong><p>Central operations ownership vs. team-retained ownership remains contested.</p></div>
@@ -88,48 +137,129 @@ function outcomeSlide() {
 }
 
 function evidenceSlide() {
-  return `<span>Inspectable packet · card 02</span><h2 tabindex="-1">Every presentation claim keeps its source state.</h2><p class="lede">Four pages entered this horizon. Freshness, confidence, and contradictions stay attached when the card changes audience.</p>
+  return `<span>Inspectable packet · evidence</span><h2 tabindex="-1">Every presentation claim keeps its source state.</h2><p class="lede">Four pages entered this horizon. Freshness, confidence, and contradictions stay attached when the page or one card changes.</p>
     <div class="proof-grid"><article><b>4</b><span>bounded Wiki pages</span></article><article><b>3</b><span>required pages present</span></article><article><b>1</b><span>contested decision</span></article></div>
     <div class="decision-box"><strong>No silent flattening</strong><p>The expansion plan and risk register disagree about support ownership; both remain visible.</p></div>
     ${citations(["outcomes", "customer-voice", "risk-register", "expansion-plan"])}`;
 }
 
 function decisionSlide() {
-  return `<span>Decision close · card 03</span><h2 tabindex="-1">Approve 30 days—conditional on an accountable support owner.</h2><p class="lede">Add two teams, review evidence weekly, and block phase two until the steering group resolves support ownership.</p>
+  return `<span>Decision close</span><h2 tabindex="-1">Approve 30 days—conditional on an accountable support owner.</h2><p class="lede">Add two teams, review evidence weekly, and block phase two until the steering group resolves support ownership.</p>
     <div class="next-list"><h3>Decision record</h3><ol><li>Approve the bounded expansion.</li><li>Name the support owner before kickoff.</li><li>Recompose this briefing from fresh evidence each week.</li></ol></div>
     <div class="decision-box"><strong>decision_safe: conditional</strong><p>Outcome evidence is usable. The ownership claim remains withheld pending human resolution.</p></div>
     ${citations(["expansion-plan", "risk-register", "outcomes"])}`;
 }
 
-function renderSlide({ focus = false } = {}) {
-  document.querySelectorAll("[data-slide]").forEach((button) => {
+function withheldBlock(label) {
+  return `<div class="inline-withheld"><span>${label}</span><h2>Withheld: outcome evidence expired.</h2><p>The page structure can still change, but Recompose will not carry stale metrics or a dependent decision into the new format.</p>${citations(["outcomes"])}</div>`;
+}
+
+function onePageBrief(errors) {
+  const stale = hasStaleOutcome(errors);
+  return `<div class="one-page-format">
+    <header class="format-hero"><span>One-page brief · recomposed live</span><h2>Harborline expansion decision</h2><p>One scrollable argument for readers who need the full decision context at once.</p></header>
+    <article class="format-section selected-card" data-card="outcome">${stale ? withheldBlock("Outcome section") : outcomeSlide()}</article>
+    <article class="format-section" data-card="evidence">${evidenceSlide()}</article>
+    <article class="format-section" data-card="decision">${stale ? withheldBlock("Decision section") : decisionSlide()}</article>
+  </div>`;
+}
+
+function warRoomPage(errors) {
+  const stale = hasStaleOutcome(errors);
+  const copy = outcomeCopy();
+  return `<div class="war-room-format">
+    <header class="war-header"><div><span>Delivery war room · recomposed live</span><h2>30-day expansion control room</h2></div><b class="${stale ? "blocked-state" : "conditional-state"}">${stale ? "EVIDENCE BLOCKED" : "CONDITIONAL GO"}</b></header>
+    <div class="war-grid">
+      <article class="war-card selected-card" data-card="outcome"><span>${copy.eyebrow}</span><h3>${stale ? "Outcome card withheld" : copy.title}</h3><p>${stale ? "Refresh pilot outcomes before operating from this card." : copy.lede}</p>${stale ? citations(["outcomes"]) : citations(["outcomes", "customer-voice", "risk-register"])}</article>
+      <article class="war-card metrics"><span>Live proof</span>${stale ? "<strong>—</strong><p>Metrics withheld</p>" : "<strong>22% · 14/16 · 0</strong><p>resolution gain · active operators · severity-one incidents</p>"}</article>
+      <article class="war-card gate"><span>Unresolved gate</span><h3>Name one support owner</h3><p>Central operations and team-retained ownership remain competing proposals.</p>${citations(["risk-register", "expansion-plan"])}</article>
+      <article class="war-card actions"><span>Delivery sequence</span>${stale ? `<h3>Expansion plan withheld</h3><p>Refresh pilot outcomes before carrying the 30-day expansion sequence into this format.</p>${citations(["outcomes"])}` : `<ol><li>Add two teams over 30 days</li><li>Review evidence weekly</li><li>Gate phase two on ownership</li></ol>${citations(["expansion-plan"])}`}</article>
+    </div>
+  </div>`;
+}
+
+function updateFormatControls() {
+  formatButtons.forEach((button) => {
+    const active = button.dataset.format === pageFormat;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  const definition = formatDefinition(pageFormat);
+  formatState.textContent = definition.label;
+  compositionStage.className = `stage format-${pageFormat}`;
+}
+
+function renderComposition({ focus = false } = {}) {
+  slideTabs.forEach((button) => {
     const active = button.dataset.slide === currentSlide;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  document.querySelectorAll("[data-frame]").forEach((button) => {
+  const cardFrameAvailable = composed && (pageFormat !== "deck" || currentSlide === "outcome");
+  frameButtons.forEach((button) => {
     const active = button.dataset.frame === currentFrame;
     button.classList.toggle("primary", active);
     button.setAttribute("aria-pressed", String(active));
-    button.disabled = !composed || currentSlide !== "outcome";
+    button.disabled = !cardFrameAvailable;
   });
-  frameState.textContent = currentSlide === "outcome" ? currentFrame[0].toUpperCase() + currentFrame.slice(1) : "Outcome card only";
+  frameState.textContent = cardFrameAvailable ? currentFrame[0].toUpperCase() + currentFrame.slice(1) : "Outcome card only";
   if (!composed) return;
+
   const errors = validatePacket();
-  const affected = errors.some((error) => error.includes("outcomes")) && currentSlide !== "evidence";
+  const outcomeAffected = hasStaleOutcome(errors);
   stageEmpty.hidden = true;
-  if (affected) {
-    slideContent.hidden = true;
-    stageBlocked.hidden = false;
-    deckState.textContent = "Affected card withheld";
-    if (focus) stageBlocked.querySelector("h2").focus();
-    return;
-  }
   stageBlocked.hidden = true;
   slideContent.hidden = false;
-  slideContent.innerHTML = currentSlide === "outcome" ? outcomeSlide() : currentSlide === "evidence" ? evidenceSlide() : decisionSlide();
-  deckState.textContent = currentSlide === "outcome" ? `${currentSlide} · ${currentFrame}` : currentSlide;
-  if (focus) slideContent.querySelector("h2").focus();
+
+  if (pageFormat === "brief") {
+    slideContent.innerHTML = onePageBrief(errors);
+    deckState.textContent = outcomeAffected ? "One-page brief · 2 sections withheld" : "One-page brief · 3 sections";
+  } else if (pageFormat === "war-room") {
+    slideContent.innerHTML = warRoomPage(errors);
+    deckState.textContent = outcomeAffected ? "War room · evidence blocked" : "War room · conditional go";
+  } else {
+    const affected = outcomeAffected && currentSlide !== "evidence";
+    if (affected) {
+      slideContent.hidden = true;
+      stageBlocked.hidden = false;
+      deckState.textContent = "Affected card withheld";
+      if (focus) stageBlocked.querySelector("h2").focus();
+      return;
+    }
+    slideContent.innerHTML = currentSlide === "outcome" ? outcomeSlide() : currentSlide === "evidence" ? evidenceSlide() : decisionSlide();
+    deckState.textContent = currentSlide === "outcome" ? `${currentSlide} · ${currentFrame}` : currentSlide;
+  }
+  if (focus) slideContent.querySelector("h2")?.focus();
+}
+
+function recomposePage(format, { focus = true, source = "preset" } = {}) {
+  if (!composed) {
+    formatResult.textContent = "Unavailable: compose the briefing before changing its page format.";
+    return false;
+  }
+  const definition = formatDefinition(format);
+  if (!definition) {
+    formatResult.textContent = "Unsupported format in this deterministic fixture. Try decision deck, one-page brief, or delivery war room; no live model is connected for arbitrary layout generation.";
+    runStatus.textContent = "Page recomposition refused because the requested format is outside the fixture contract.";
+    return false;
+  }
+  pageFormat = format;
+  updateFormatControls();
+  commandResult.hidden = true;
+  renderComposition({ focus });
+  formatResult.innerHTML = `<strong>Whole page recomposed:</strong> ${definition.label}. Layout and hierarchy changed; all four source IDs, freshness states, confidence labels, and the contested ownership claim were preserved.`;
+  runStatus.textContent = `The whole briefing page was recomposed as ${definition.label} from the same bounded packet${source === "prompt" ? " using the format prompt" : ""}.`;
+  return true;
+}
+
+function classifyFormat(text) {
+  const normalized = text.toLowerCase();
+  const formatKeywords = [
+    ["war-room", ["war", "delivery", "implementation", "operate", "control"]],
+    ["brief", ["one-page", "one page", "brief", "memo", "scan"]],
+    ["deck", ["deck", "slide", "presentation"]],
+  ];
+  return formatKeywords.find(([, keywords]) => keywords.some((keyword) => normalized.includes(keyword)))?.[0] || null;
 }
 
 async function composeBrief({ focus = true } = {}) {
@@ -143,16 +273,20 @@ async function composeBrief({ focus = true } = {}) {
     outcomeStale = false;
     composed = false;
     const errors = validatePacket();
-    if (errors.length) throw new Error(`Composition blocked: ${errors.join("; ")}`);
+    if (errors.length) throw new Error(`Composition blocked: ${errorMessages(errors).join("; ")}`);
     composed = true;
+    pageFormat = fixture.composition.default_format;
     renderSources();
     packetState.textContent = "required pages present · under 24h";
     packetState.className = "ok";
     currentSlide = "outcome";
     currentFrame = "executive";
     commandResult.hidden = true;
-    renderSlide({ focus });
-    runStatus.textContent = "Briefing composed from four fresh pages. One contested ownership decision is preserved.";
+    setCompositionControls(true);
+    updateFormatControls();
+    renderComposition({ focus });
+    formatResult.innerHTML = "<strong>Page format ready.</strong> Choose a whole-page structure or describe one with the deterministic prompt.";
+    runStatus.textContent = "Briefing composed from four fresh pages. Whole-page and selected-card recomposition are ready; one contested ownership decision is preserved.";
   } catch (error) {
     if (operation !== operationId) return;
     composed = false;
@@ -162,6 +296,7 @@ async function composeBrief({ focus = true } = {}) {
     deckState.textContent = "Unavailable";
     packetState.textContent = "contract validation failed";
     packetState.className = "warn";
+    setCompositionControls(false);
     runStatus.textContent = error.message;
   } finally {
     if (operation === operationId) setBusy(false);
@@ -176,16 +311,18 @@ async function expireOutcomes({ focus = true } = {}) {
     if (operation !== operationId) return;
     outcomeStale = false;
     const errors = validatePacket();
-    if (errors.length) throw new Error(`Expiration simulation blocked: ${errors.join("; ")}`);
+    if (errors.length) throw new Error(`Expiration simulation blocked: ${errorMessages(errors).join("; ")}`);
     composed = true;
     outcomeStale = true;
     currentSlide = "outcome";
+    setCompositionControls(true);
+    updateFormatControls();
     renderSources();
-    packetState.textContent = "outcome page expired · affected cards withheld";
+    packetState.textContent = "outcome page expired · dependent content withheld";
     packetState.className = "warn";
     commandResult.hidden = true;
-    renderSlide({ focus });
-    runStatus.textContent = "Outcome evidence expired. Outcome and decision cards are unavailable; the evidence card remains inspectable.";
+    renderComposition({ focus });
+    runStatus.textContent = "Outcome evidence expired. The current page format remains, but outcome metrics and dependent decisions are withheld.";
   } catch (error) {
     if (operation !== operationId) return;
     composed = false;
@@ -215,7 +352,10 @@ function answerPage(kind, { focus = true } = {}) {
   }
   commandResult.hidden = false;
   runStatus.textContent = answered ? "The current presentation page was answered from the bounded Wiki packet." : kind ? "Answer withheld because the required composition or fresh evidence is unavailable." : "Question unsupported by this deterministic fixture.";
-  if (focus) commandResult.setAttribute("tabindex", "-1"), commandResult.focus();
+  if (focus) {
+    commandResult.setAttribute("tabindex", "-1");
+    commandResult.focus();
+  }
 }
 
 function classifyQuestion(text) {
@@ -228,17 +368,20 @@ function classifyQuestion(text) {
 
 composeButton.addEventListener("click", () => composeBrief());
 staleButton.addEventListener("click", () => expireOutcomes());
-document.querySelectorAll("[data-slide]").forEach((button) => button.addEventListener("click", () => {
+recomposeButton.addEventListener("click", () => recomposePage(classifyFormat(formatPrompt.value), { source: "prompt" }));
+formatPrompt.addEventListener("keydown", (event) => { if (event.key === "Enter") recomposeButton.click(); });
+formatButtons.forEach((button) => button.addEventListener("click", () => recomposePage(button.dataset.format)));
+slideTabs.forEach((button) => button.addEventListener("click", () => {
   currentSlide = button.dataset.slide;
   commandResult.hidden = true;
-  renderSlide({ focus: true });
+  renderComposition({ focus: true });
   runStatus.textContent = `Presentation moved to the ${currentSlide} card.`;
 }));
-document.querySelectorAll("[data-frame]").forEach((button) => button.addEventListener("click", () => {
-  if (!composed || currentSlide !== "outcome") return;
+frameButtons.forEach((button) => button.addEventListener("click", () => {
+  if (!composed || (pageFormat === "deck" && currentSlide !== "outcome")) return;
   currentFrame = button.dataset.frame;
-  renderSlide({ focus: true });
-  runStatus.textContent = `Current card reframed for the ${currentFrame} audience without changing its evidence packet.`;
+  renderComposition({ focus: true });
+  runStatus.textContent = `Only the selected outcome card was reframed for the ${currentFrame} audience; the page format and evidence packet did not change.`;
 }));
 document.querySelector("#ask-page").addEventListener("click", () => answerPage(classifyQuestion(questionInput.value)));
 document.querySelectorAll("[data-query]").forEach((button) => button.addEventListener("click", () => {
@@ -250,13 +393,19 @@ document.querySelectorAll("[data-query]").forEach((button) => button.addEventLis
 const state = new URLSearchParams(location.search).get("state");
 if (state) composeBrief({ focus: false }).then(() => {
   if (state === "ask") answerPage("block", { focus: false });
-  if (state === "customer") {
+  if (state === "customer" || state === "card-customer") {
     currentFrame = "customer";
-    renderSlide();
+    renderComposition();
   }
   if (state === "decision") {
     currentSlide = "decision";
-    renderSlide();
+    renderComposition();
   }
+  if (state === "format-brief" || state === "format-one-page") recomposePage("brief", { focus: false });
+  if (state === "format-war-room") recomposePage("war-room", { focus: false });
   if (state === "stale") expireOutcomes({ focus: false });
+  if (state === "stale-war-room") {
+    recomposePage("war-room", { focus: false });
+    expireOutcomes({ focus: false });
+  }
 });

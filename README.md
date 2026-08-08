@@ -33,13 +33,23 @@ python3 scripts/verify_site.py _site
 
 `build_pages.py` copies an explicit public allowlist into `_site/`; repository tooling and documentation are not deployed as site files. For a private local denylist, set `RECOMPOSE_PRIVATE_MARKERS` to `::`-separated values before verification.
 
+Optional Firefox runtime smoke test (run the server and driver in separate terminals):
+
+```bash
+python3 -m http.server 8190 --directory _site
+geckodriver --port 4444
+python3 scripts/verify_briefing_runtime.py
+```
+
+The runtime check exercises whole-page format switching, nested selected-card reframing, unsupported-format refusal, evidence preservation, and stale-dependent withholding.
+
 ## Structure
 
 - `index.html` — public explainer
 - `demo/` — sanitized interactive Today experience and inspectable fictional fixtures
 - `ai/` — fictional grounded-answer experience with inspectable LLM Wiki pages and query packet
 - `career/` — resume + daily job-search match loop with ask/change-card states
-- `briefing/` — living presentation room with audience reframing and freshness refusal
+- `briefing/` — living presentation room with live whole-page format recomposition, selected-card audience reframing, evidence preservation, and freshness refusal
 - `assets/recompose-in-practice.mp4` — narrated, captioned quick walkthrough
 - `assets/recompose-end-to-end.mp4` — five-minute narrated system demo covering architecture, contracts, use cases, and refusal paths
 - `assets/recompose-hermes-end-to-end.mp4` — five-minute recorded Hermes run through bridge validation, real bounded model synthesis, citation checks, delivery, and pre-inference refusal
@@ -47,6 +57,7 @@ python3 scripts/verify_site.py _site
 - `assets/recompose-career.mp4` — narrated Career Match walkthrough
 - `assets/recompose-briefing.mp4` — narrated Living Briefing walkthrough
 - `scripts/build_pages.py` — explicit public artifact builder
+- `scripts/verify_briefing_runtime.py` — Firefox smoke test for page/card recomposition and stale refusal
 - `public-files.txt` — per-file publication allowlist; unlisted files never enter `_site/`
 - `.github/workflows/pages.yml` — least-privilege GitHub Pages deployment
 

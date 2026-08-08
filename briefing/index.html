@@ -19,7 +19,7 @@
   <aside class="fixture-note"><span><strong>Fictional public fixture.</strong> Harborline, its pilot, metrics, and meeting are synthetic. Contract checks run locally; no model or private wiki is connected.</span><a href="sample/wiki/pilot-outcomes.md">Inspect a source page</a></aside>
 
   <section class="app-head" aria-labelledby="brief-title">
-    <div><p class="eyebrow">Living presentation room</p><h1 id="brief-title">Present from the evidence—not from a frozen export.</h1><p>Recompose bounds four Wiki pages into a decision deck. During the meeting, ask the current page a question, reshape one card for the audience, or expose the source packet without losing provenance.</p></div>
+    <div><p class="eyebrow">Living presentation room</p><h1 id="brief-title">Present from the evidence—not from a frozen export.</h1><p>Recompose bounds four Wiki pages into a living surface. Change the whole page from decision deck to one-page brief or delivery war room, then reframe one selected card—without changing the evidence underneath either operation.</p></div>
     <div class="actions"><button class="primary" id="compose-brief">Compose briefing</button><button class="danger" id="stale-metrics">Expire outcome evidence</button></div>
   </section>
 
@@ -29,6 +29,17 @@
     <article><span>Contradiction policy</span><strong>Support ownership stays contested</strong><small class="warn">human decision required</small></article>
   </div>
 
+  <section class="page-recompose" aria-labelledby="page-format-title">
+    <header><div><p class="eyebrow">Recompose this page on the fly</p><h2 id="page-format-title">Change the information architecture—not the source truth.</h2></div><span id="format-state">Decision deck</span></header>
+    <div class="format-controls" role="group" aria-label="Whole-page format">
+      <button class="format-button active" data-format="deck" aria-pressed="true" disabled><strong>Decision deck</strong><span>Three sequenced cards</span></button>
+      <button class="format-button" data-format="brief" aria-pressed="false" disabled><strong>One-page brief</strong><span>Scan the full argument</span></button>
+      <button class="format-button" data-format="war-room" aria-pressed="false" disabled><strong>Delivery war room</strong><span>Operate the decision</span></button>
+    </div>
+    <div class="preserve-strip" aria-label="Evidence preserved during page recomposition"><span>Source IDs</span><span>Freshness</span><span>Confidence</span><span>Contested state</span></div>
+    <div class="format-command"><label for="format-prompt">Describe a new page format</label><div><input id="format-prompt" value="Turn this into a delivery war room for the implementation team." autocomplete="off" disabled><button id="recompose-page" disabled>Recompose page</button></div><p id="format-result" aria-live="polite">Compose the briefing to enable page-level recomposition.</p></div>
+  </section>
+
   <section class="brief-grid" aria-label="Living briefing workspace">
     <aside class="source-rail" aria-labelledby="sources-title">
       <header><p class="eyebrow">Wiki data fabric</p><h2 id="sources-title">Bounded source packet</h2></header>
@@ -36,7 +47,7 @@
     </aside>
 
     <div>
-      <section class="stage" aria-label="Presentation stage">
+      <section class="stage format-deck" id="composition-stage" aria-label="Recomposed page preview">
         <div class="stage-toolbar">
           <div class="slide-tabs" role="group" aria-label="Briefing cards">
             <button class="slide-tab active" aria-pressed="true" data-slide="outcome">01 Outcome</button>
@@ -53,7 +64,7 @@
       </section>
 
       <section class="ask-panel" aria-labelledby="change-title">
-        <header><div><p class="eyebrow">Change this card on the fly</p><h2 id="change-title">Reframe without changing the evidence.</h2></div><span id="frame-state">Executive</span></header>
+        <header><div><p class="eyebrow">Change only the selected card</p><h2 id="change-title">Refine locally without rebuilding the page.</h2></div><span id="frame-state">Executive</span></header>
         <div class="reframe" role="group" aria-label="Card audience"><button class="chip-button primary" data-frame="executive" aria-pressed="true" disabled>Executive</button><button class="chip-button" data-frame="customer" aria-pressed="false" disabled>Customer voice</button><button class="chip-button" data-frame="technical" aria-pressed="false" disabled>Technical proof</button></div>
         <div class="command-dock"><label class="sr-only" for="page-question">Ask this page a question</label><input id="page-question" value="What still blocks approval?" autocomplete="off"><button id="ask-page">Ask this page</button></div>
         <div class="ask-presets"><button class="chip-button" data-query="block">What blocks approval?</button><button class="chip-button" data-query="source">Where did 22% come from?</button><button class="chip-button" data-query="change">What would invalidate this card?</button></div>
@@ -63,7 +74,7 @@
   </section>
   <p class="sr-only" id="run-status" role="status" aria-live="polite">Briefing fixture ready.</p>
 </main>
-<footer class="footer"><a href="../">← Recompose concept</a><span>Bounded Wiki packet · local contract validation · audience-aware card reshaping · no live model</span></footer>
+<footer class="footer"><a href="../">← Recompose concept</a><span>Bounded Wiki packet · live page recomposition · selected-card reframing · no live model</span></footer>
 <script src="briefing.js"></script>
 </body>
 </html>

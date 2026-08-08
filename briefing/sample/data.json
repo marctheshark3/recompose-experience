@@ -12,6 +12,16 @@
     "audience": "Executive steering group",
     "decision": "Approve a 30-day expansion"
   },
+  "composition": {
+    "default_format": "deck",
+    "formats": [
+      {"id": "deck", "label": "Decision deck", "purpose": "Sequence the argument across three meeting cards"},
+      {"id": "brief", "label": "One-page brief", "purpose": "Scan the complete decision argument on one surface"},
+      {"id": "war-room", "label": "Delivery war room", "purpose": "Operate owners, gates, evidence, and unresolved risk"}
+    ],
+    "card_frames": ["executive", "customer", "technical"],
+    "preserve": ["source_ids", "freshness", "confidence", "contested_state"]
+  },
   "pages": [
     {
       "id": "outcomes",
