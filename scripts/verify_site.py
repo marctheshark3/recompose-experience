@@ -225,7 +225,7 @@ def verify_five_minute_media(errors: list[str], stem: str, poster_name: str) -> 
 
     def probe(path: Path) -> dict:
         result = subprocess.run(
-            [ffprobe, "-v", "error", "-show_entries", "format=duration:stream=codec_name,codec_type,width,height,pix_fmt,r_frame_rate", "-of", "json", str(path)],
+            [ffprobe, "-v", "error", "-show_entries", "format=duration:format_tags:stream=codec_name,codec_type,width,height,pix_fmt,r_frame_rate:stream_tags", "-of", "json", str(path)],
             check=False, capture_output=True, text=True,
         )
         if result.returncode:
@@ -234,6 +234,17 @@ def verify_five_minute_media(errors: list[str], stem: str, poster_name: str) -> 
         return json.loads(result.stdout)
 
     video_probe = probe(video)
+    metadata_text = json.dumps({
+        "format": video_probe.get("format", {}).get("tags", {}),
+        "streams": [stream.get("tags", {}) for stream in video_probe.get("streams", [])],
+    }, ensure_ascii=False)
+    metadata_lowered = metadata_text.casefold()
+    for pattern in GENERIC_PRIVATE_PATTERNS:
+        if pattern.search(metadata_text):
+            errors.append(f"private-data pattern in media metadata: {video.relative_to(ROOT)}")
+    for marker in EXTRA_PRIVATE_MARKERS:
+        if marker in metadata_lowered:
+            errors.append(f"private marker in media metadata: {video.relative_to(ROOT)}")
     streams = video_probe.get("streams", [])
     video_stream = next((stream for stream in streams if stream.get("codec_type") == "video"), {})
     audio_stream = next((stream for stream in streams if stream.get("codec_type") == "audio"), {})
