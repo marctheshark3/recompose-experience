@@ -13,7 +13,10 @@ from urllib.parse import unquote, urlparse
 
 REPO = Path(__file__).resolve().parents[1]
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO
-HTML_FILES = (ROOT / "index.html", ROOT / "404.html", ROOT / "demo" / "index.html", ROOT / "ai" / "index.html")
+HTML_FILES = (
+    ROOT / "index.html", ROOT / "404.html", ROOT / "demo" / "index.html", ROOT / "ai" / "index.html",
+    ROOT / "career" / "index.html", ROOT / "briefing" / "index.html",
+)
 REQUIRED = (
     ROOT / "assets" / "mark.svg",
     ROOT / "assets" / "demo-poster.jpg",
@@ -23,6 +26,13 @@ REQUIRED = (
     ROOT / "assets" / "ai-demo-poster.jpg",
     ROOT / "assets" / "recompose-ai-fabric.mp4",
     ROOT / "assets" / "recompose-ai-fabric.vtt",
+    ROOT / "assets" / "use-case.css",
+    ROOT / "assets" / "career-poster.jpg",
+    ROOT / "assets" / "recompose-career.mp4",
+    ROOT / "assets" / "recompose-career.vtt",
+    ROOT / "assets" / "briefing-poster.jpg",
+    ROOT / "assets" / "recompose-briefing.mp4",
+    ROOT / "assets" / "recompose-briefing.vtt",
     ROOT / "demo" / "demo.css",
     ROOT / "demo" / "demo.js",
     ROOT / "demo" / "sample" / "calendar.json",
@@ -35,6 +45,17 @@ REQUIRED = (
     ROOT / "ai" / "sample" / "wiki" / "SCHEMA.md",
     ROOT / "ai" / "sample" / "wiki" / "index.md",
     ROOT / "ai" / "sample" / "wiki" / "log.md",
+    ROOT / "career" / "career.js",
+    ROOT / "career" / "sample" / "data.json",
+    ROOT / "career" / "sample" / "wiki" / "resume.md",
+    ROOT / "career" / "sample" / "wiki" / "daily-search-2026-08-07.md",
+    ROOT / "career" / "sample" / "wiki" / "match-report.md",
+    ROOT / "briefing" / "briefing.js",
+    ROOT / "briefing" / "sample" / "data.json",
+    ROOT / "briefing" / "sample" / "wiki" / "pilot-outcomes.md",
+    ROOT / "briefing" / "sample" / "wiki" / "customer-voice.md",
+    ROOT / "briefing" / "sample" / "wiki" / "risk-register.md",
+    ROOT / "briefing" / "sample" / "wiki" / "expansion-plan.md",
 )
 TEXT_SUFFIXES = {".html", ".css", ".js", ".json", ".md", ".py", ".txt", ".xml", ".yml", ".yaml", ".vtt"}
 SKIP_PARTS = {".git", "_site", "proof", "video", "__pycache__"}
@@ -47,6 +68,11 @@ GENERIC_PRIVATE_PATTERNS = (
     re.compile(r"\b(?:AIza[0-9A-Za-z_-]{30,}|gh[pousr]_[0-9A-Za-z]{30,}|sk-[0-9A-Za-z_-]{20,})\b"),
 )
 EXTRA_PRIVATE_MARKERS = tuple(filter(None, os.environ.get("RECOMPOSE_PRIVATE_MARKERS", "").casefold().split("::")))
+RETIRED_COLLIDING_FIXTURE_NAMES = (
+    "aster" + " labs",
+    "northstar" + " health",
+    "quill" + " systems",
+)
 
 
 class LocalRefs(HTMLParser):
@@ -147,10 +173,41 @@ def verify_public_allowlist(errors: list[str]) -> None:
         errors.append(f"allowlisted artifact missing: {path}")
 
 
+def verify_pointed_use_cases(errors: list[str]) -> None:
+    career = json.loads((ROOT / "career" / "sample" / "data.json").read_text(encoding="utf-8"))
+    if not career.get("fixture") or not career["contract"].get("resume_required"):
+        errors.append("career fixture contract is not explicitly fictional and resume-gated")
+    if len(career["jobs"]) > career["contract"]["max_jobs"]:
+        errors.append("career fixture exceeds bounded job count")
+    if len({job["id"] for job in career["jobs"]}) != len(career["jobs"]):
+        errors.append("career fixture has duplicate job ids")
+
+    briefing = json.loads((ROOT / "briefing" / "sample" / "data.json").read_text(encoding="utf-8"))
+    page_ids = {page["id"] for page in briefing["pages"]}
+    if not briefing.get("fixture"):
+        errors.append("briefing fixture is not explicitly fictional")
+    if len(briefing["pages"]) > briefing["contract"]["max_pages"]:
+        errors.append("briefing fixture exceeds bounded page count")
+    for page_id in briefing["contract"]["required_pages"]:
+        if page_id not in page_ids:
+            errors.append(f"briefing fixture misses required page: {page_id}")
+
+    for relative in (
+        "career/sample/wiki/resume.md", "career/sample/wiki/daily-search-2026-08-07.md",
+        "career/sample/wiki/match-report.md", "briefing/sample/wiki/pilot-outcomes.md",
+        "briefing/sample/wiki/customer-voice.md", "briefing/sample/wiki/risk-register.md",
+        "briefing/sample/wiki/expansion-plan.md",
+    ):
+        text = (ROOT / relative).read_text(encoding="utf-8").casefold()
+        if "fictional public fixture" not in text or "fixture: true" not in text:
+            errors.append(f"public Wiki fixture marker missing: {relative}")
+
+
 def main() -> None:
     errors: list[str] = []
     verify_wiki_fixture(errors)
     verify_public_allowlist(errors)
+    verify_pointed_use_cases(errors)
     for path in REQUIRED:
         if not path.is_file() or path.stat().st_size == 0:
             errors.append(f"required artifact missing or empty: {path.relative_to(ROOT)}")
@@ -177,6 +234,9 @@ def main() -> None:
         for marker in EXTRA_PRIVATE_MARKERS:
             if marker in lowered:
                 errors.append(f"private marker in {path.relative_to(ROOT)}")
+        for name in RETIRED_COLLIDING_FIXTURE_NAMES:
+            if name in lowered:
+                errors.append(f"retired real-world name collision in {path.relative_to(ROOT)}")
 
     demo = (ROOT / "demo" / "index.html").read_text(encoding="utf-8") if (ROOT / "demo" / "index.html").is_file() else ""
     for contract in ("Fictional public fixture", "Expired source", "fail closed", "aria-label=\"Hourly forecast\""):

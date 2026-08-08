@@ -1,0 +1,53 @@
+{
+  "fixture": true,
+  "as_of": "2026-08-07T14:00:00Z",
+  "contract": {
+    "max_pages": 4,
+    "freshness_hours": 24,
+    "required_pages": ["outcomes", "customer-voice", "risk-register"],
+    "on_missing": "withhold affected card"
+  },
+  "deck": {
+    "title": "Harborline pilot review",
+    "audience": "Executive steering group",
+    "decision": "Approve a 30-day expansion"
+  },
+  "pages": [
+    {
+      "id": "outcomes",
+      "title": "Pilot outcomes",
+      "updated": "2026-08-07T12:00:00Z",
+      "confidence": "high",
+      "contested": false,
+      "page": "sample/wiki/pilot-outcomes.md",
+      "facts": ["22% faster case resolution", "14 of 16 operators active weekly", "No severity-one incidents"]
+    },
+    {
+      "id": "customer-voice",
+      "title": "Customer voice",
+      "updated": "2026-08-07T10:00:00Z",
+      "confidence": "medium",
+      "contested": false,
+      "page": "sample/wiki/customer-voice.md",
+      "facts": ["Supervisors value faster handoffs", "Operators want clearer exception ownership"]
+    },
+    {
+      "id": "risk-register",
+      "title": "Risk register",
+      "updated": "2026-08-07T11:30:00Z",
+      "confidence": "medium",
+      "contested": true,
+      "page": "sample/wiki/risk-register.md",
+      "facts": ["Expansion staffing is unresolved", "Security review is complete", "Support ownership has two competing proposals"]
+    },
+    {
+      "id": "expansion-plan",
+      "title": "Expansion plan",
+      "updated": "2026-08-06T17:00:00Z",
+      "confidence": "medium",
+      "contested": false,
+      "page": "sample/wiki/expansion-plan.md",
+      "facts": ["Add two teams over 30 days", "Hold weekly evidence reviews", "Gate phase two on support ownership"]
+    }
+  ]
+}

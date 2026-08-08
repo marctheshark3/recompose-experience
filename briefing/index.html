@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A fictional Recompose presentation-room use case backed by inspectable Wiki pages.">
+  <title>Living Briefing Room · Recompose</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/use-case.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to experience</a>
+<header class="topbar">
+  <a class="brand" href="../"><img src="../assets/mark.svg" alt=""><span>Recompose</span></a>
+  <nav aria-label="Use cases"><a href="../demo/">Today</a><a href="../ai/">AI fabric</a><a href="../career/">Career</a><a class="active" href="./" aria-current="page">Briefing</a></nav>
+  <span>Pointed use case 02</span>
+</header>
+<main id="main">
+  <aside class="fixture-note"><span><strong>Fictional public fixture.</strong> Harborline, its pilot, metrics, and meeting are synthetic. Contract checks run locally; no model or private wiki is connected.</span><a href="sample/wiki/pilot-outcomes.md">Inspect a source page</a></aside>
+
+  <section class="app-head" aria-labelledby="brief-title">
+    <div><p class="eyebrow">Living presentation room</p><h1 id="brief-title">Present from the evidence—not from a frozen export.</h1><p>Recompose bounds four Wiki pages into a decision deck. During the meeting, ask the current page a question, reshape one card for the audience, or expose the source packet without losing provenance.</p></div>
+    <div class="actions"><button class="primary" id="compose-brief">Compose briefing</button><button class="danger" id="stale-metrics">Expire outcome evidence</button></div>
+  </section>
+
+  <div class="evidence-strip" role="group" aria-label="Briefing composition contract">
+    <article><span>Decision horizon</span><strong>Approve a 30-day expansion</strong><small>executive steering group · today</small></article>
+    <article><span>Bounded packet</span><strong>4 Wiki pages maximum</strong><small class="ok" id="packet-state">required pages present · under 24h</small></article>
+    <article><span>Contradiction policy</span><strong>Support ownership stays contested</strong><small class="warn">human decision required</small></article>
+  </div>
+
+  <section class="brief-grid" aria-label="Living briefing workspace">
+    <aside class="source-rail" aria-labelledby="sources-title">
+      <header><p class="eyebrow">Wiki data fabric</p><h2 id="sources-title">Bounded source packet</h2></header>
+      <div id="source-list"></div>
+    </aside>
+
+    <div>
+      <section class="stage" aria-label="Presentation stage">
+        <div class="stage-toolbar">
+          <div class="slide-tabs" role="group" aria-label="Briefing cards">
+            <button class="slide-tab active" aria-pressed="true" data-slide="outcome">01 Outcome</button>
+            <button class="slide-tab" aria-pressed="false" data-slide="evidence">02 Evidence</button>
+            <button class="slide-tab" aria-pressed="false" data-slide="decision">03 Decision</button>
+          </div>
+          <span id="deck-state">Not composed</span>
+        </div>
+        <div class="stage-card" id="stage-card">
+          <div class="blocked" id="stage-empty"><div><b aria-hidden="true">↳</b><h2>Compose the meeting horizon</h2><p>The local fixture will validate four fictional Wiki pages and reveal a three-card briefing with citations and one contested decision.</p></div></div>
+          <div id="slide-content" hidden></div>
+          <div class="blocked" id="stage-blocked" hidden><div><b aria-hidden="true">!</b><h2 tabindex="-1">Outcome unavailable</h2><p>The outcome page exceeded the 24-hour freshness contract. Recompose withholds cards that depend on it instead of presenting stale metrics.</p></div></div>
+        </div>
+      </section>
+
+      <section class="ask-panel" aria-labelledby="change-title">
+        <header><div><p class="eyebrow">Change this card on the fly</p><h2 id="change-title">Reframe without changing the evidence.</h2></div><span id="frame-state">Executive</span></header>
+        <div class="reframe" role="group" aria-label="Card audience"><button class="chip-button primary" data-frame="executive" aria-pressed="true" disabled>Executive</button><button class="chip-button" data-frame="customer" aria-pressed="false" disabled>Customer voice</button><button class="chip-button" data-frame="technical" aria-pressed="false" disabled>Technical proof</button></div>
+        <div class="command-dock"><label class="sr-only" for="page-question">Ask this page a question</label><input id="page-question" value="What still blocks approval?" autocomplete="off"><button id="ask-page">Ask this page</button></div>
+        <div class="ask-presets"><button class="chip-button" data-query="block">What blocks approval?</button><button class="chip-button" data-query="source">Where did 22% come from?</button><button class="chip-button" data-query="change">What would invalidate this card?</button></div>
+        <div class="command-result" id="command-result" hidden aria-live="polite"></div>
+      </section>
+    </div>
+  </section>
+  <p class="sr-only" id="run-status" role="status" aria-live="polite">Briefing fixture ready.</p>
+</main>
+<footer class="footer"><a href="../">← Recompose concept</a><span>Bounded Wiki packet · local contract validation · audience-aware card reshaping · no live model</span></footer>
+<script src="briefing.js"></script>
+</body>
+</html>

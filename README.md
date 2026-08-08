@@ -38,8 +38,12 @@ python3 scripts/verify_site.py _site
 - `index.html` — public explainer
 - `demo/` — sanitized interactive Today experience and inspectable fictional fixtures
 - `ai/` — fictional grounded-answer experience with inspectable LLM Wiki pages and query packet
+- `career/` — resume + daily job-search match loop with ask/change-card states
+- `briefing/` — living presentation room with audience reframing and freshness refusal
 - `assets/recompose-in-practice.mp4` — narrated, captioned walkthrough
 - `assets/recompose-ai-fabric.mp4` — narrated AI + LLM Wiki walkthrough
+- `assets/recompose-career.mp4` — narrated Career Match walkthrough
+- `assets/recompose-briefing.mp4` — narrated Living Briefing walkthrough
 - `scripts/build_pages.py` — explicit public artifact builder
 - `public-files.txt` — per-file publication allowlist; unlisted files never enter `_site/`
 - `.github/workflows/pages.yml` — least-privilege GitHub Pages deployment

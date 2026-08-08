@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A fictional Recompose career-matching use case backed by an inspectable LLM Wiki fixture.">
+  <title>Career Match Loop · Recompose</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/use-case.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to experience</a>
+<header class="topbar">
+  <a class="brand" href="../"><img src="../assets/mark.svg" alt=""><span>Recompose</span></a>
+  <nav aria-label="Use cases"><a href="../demo/">Today</a><a href="../ai/">AI fabric</a><a class="active" href="./" aria-current="page">Career</a><a href="../briefing/">Briefing</a></nav>
+  <span>Pointed use case 01</span>
+</header>
+<main id="main">
+  <aside class="fixture-note"><span><strong>Fictional public fixture.</strong> Jordan Lee, the companies, openings, and reports are synthetic. Matching runs locally; no model or private wiki is connected.</span><a href="sample/wiki/resume.md">Inspect the resume page</a></aside>
+
+  <section class="app-head" aria-labelledby="career-title">
+    <div><p class="eyebrow">Daily career composition</p><h1 id="career-title">Turn a resume and a job feed into the next move.</h1><p>The resume stays durable in LLM Wiki. Each daily search becomes another source page. Recompose compares a bounded set, files the report, and lets the user reshape the decision surface without rewriting the knowledge.</p></div>
+    <div class="actions"><button class="primary" id="run-search">Run daily match</button><button class="danger" id="remove-resume">Remove resume evidence</button></div>
+  </section>
+
+  <div class="evidence-strip" role="group" aria-label="Career workflow evidence">
+    <article><span>Durable page</span><strong>Jordan Lee · Resume</strong><small id="resume-status" class="ok">fresh · required · 8 skills</small></article>
+    <article><span>Daily source page</span><strong>3 bounded openings</strong><small class="ok">three fictional feeds · under 48h</small></article>
+    <article><span>Filed output</span><strong>Daily match report</strong><small><a href="sample/wiki/match-report.md">inspect Wiki report contract</a></small></article>
+  </div>
+
+  <section class="workspace" aria-label="Career match workspace">
+    <article class="panel">
+      <header class="panel-head"><div><p class="eyebrow">Ranked today</p><h2>Opportunity queue</h2></div><span id="queue-state">Not run</span></header>
+      <div class="job-list" id="job-list"></div>
+    </article>
+
+    <article class="panel" aria-label="Selected opportunity detail">
+      <div class="detail-toolbar" aria-label="Change this card">
+        <span class="sr-only">Change this card:</span>
+        <button class="mode-button active" data-mode="match" aria-pressed="true">Match evidence</button>
+        <button class="mode-button" data-mode="actions" aria-pressed="false">Next actions</button>
+        <button class="mode-button" data-mode="gaps" aria-pressed="false">Evidence gaps</button>
+      </div>
+      <div class="decision-card" id="decision-card">
+        <div class="blocked" id="initial-state"><div><b aria-hidden="true">↳</b><h2>Run the daily composition</h2><p>The local fixture will compare the Wiki resume against three fresh openings and produce an inspectable action report.</p></div></div>
+        <div id="card-content" hidden></div>
+        <div class="blocked" id="blocked-state" hidden><div><b aria-hidden="true">!</b><h2>Report unavailable</h2><p>The required resume page is absent. Recompose withholds ranking, questions, and next actions instead of inferring a candidate profile.</p></div></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="ask-panel" aria-labelledby="ask-title">
+    <header><div><p class="eyebrow">Ask this page</p><h2 id="ask-title">Interrogate the selected match.</h2></div><span id="ask-state">Waiting for composition</span></header>
+    <div class="ask-presets"><button class="chip-button" data-question="why">Why is this ranked first?</button><button class="chip-button" data-question="gaps">What evidence is missing?</button><button class="chip-button" data-question="next">What should happen next?</button></div>
+    <div class="ask-answer" id="ask-answer" hidden aria-live="polite"></div>
+  </section>
+
+  <section class="report" aria-label="Daily report summary">
+    <article><span>Production contract</span><strong>Search → compare → file report</strong></article>
+    <article><span>Decision rule</span><strong id="decision-rule">Resume required · sources ≤48h</strong></article>
+    <article><span>Illustrative schedule</span><strong>Tomorrow · 07:30 local</strong></article>
+  </section>
+  <p class="sr-only" id="run-status" role="status" aria-live="polite">Career match fixture ready.</p>
+</main>
+<footer class="footer"><a href="../">← Recompose concept</a><span>Local deterministic matching · inspectable fictional Wiki pages · no live model</span></footer>
+<script src="career.js"></script>
+</body>
+</html>

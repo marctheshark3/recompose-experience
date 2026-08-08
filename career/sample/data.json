@@ -1,0 +1,58 @@
+{
+  "fixture": true,
+  "as_of": "2026-08-07T07:30:00Z",
+  "candidate": {
+    "name": "Jordan Lee",
+    "headline": "Senior AI Platform Engineer",
+    "page": "sample/wiki/resume.md",
+    "updated": "2026-08-05",
+    "skills": ["Python", "RAG", "LLM evaluation", "FastAPI", "Docker", "AWS", "vector search", "technical leadership"],
+    "proof": ["Built a cited RAG evaluation harness", "Led a six-engineer platform migration", "Reduced inference cost by 31%"]
+  },
+  "jobs": [
+    {
+      "id": "avenwick",
+      "company": "Avenwick Compute",
+      "title": "Staff AI Platform Engineer",
+      "location": "Remote · US",
+      "posted": "2026-08-07T05:00:00Z",
+      "source": "Fictional Jobs API",
+      "required": ["Python", "RAG", "LLM evaluation", "Docker", "technical leadership"],
+      "bonus": ["AWS", "Kubernetes"],
+      "next": ["Tailor the opening summary around evaluation systems", "Lead with the 31% inference-cost result", "Ask whether platform ownership includes model routing"],
+      "page": "sample/wiki/daily-search-2026-08-07.md#avenwick-compute"
+    },
+    {
+      "id": "palisade",
+      "company": "Palisade Finch",
+      "title": "Applied AI Lead",
+      "location": "Hybrid · Boston",
+      "posted": "2026-08-06T16:00:00Z",
+      "source": "Fictional Company Feed",
+      "required": ["Python", "LLM evaluation", "technical leadership", "product strategy"],
+      "bonus": ["RAG", "healthcare"],
+      "next": ["Show cross-functional leadership evidence", "Address the missing healthcare-domain signal", "Confirm remote flexibility before tailoring"],
+      "page": "sample/wiki/daily-search-2026-08-07.md#palisade-finch"
+    },
+    {
+      "id": "sable",
+      "company": "Sable Circuitry",
+      "title": "ML Infrastructure Engineer",
+      "location": "Remote · Americas",
+      "posted": "2026-08-05T12:00:00Z",
+      "source": "Fictional ATS Export",
+      "required": ["Python", "Docker", "Kubernetes", "distributed systems"],
+      "bonus": ["AWS", "PyTorch"],
+      "next": ["Do not apply until infrastructure gaps are resolved", "Find proof for distributed-systems ownership", "Decide whether Kubernetes depth is worth building"],
+      "page": "sample/wiki/daily-search-2026-08-07.md#sable-circuitry"
+    }
+  ],
+  "contract": {
+    "max_jobs": 3,
+    "resume_required": true,
+    "freshness_hours": 48,
+    "minimum_match": 60,
+    "weights": {"required": 80, "bonus": 20},
+    "on_missing": "withhold report"
+  }
+}
